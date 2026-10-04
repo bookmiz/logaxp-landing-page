@@ -4,7 +4,7 @@ import { Footer } from "../../sections";
 
 export const metadata: Metadata = {
   title: "Our products",
-  description: "Explore Hearken, GatherPlux, BookMiz, HireAFixer, LogaDash, Flospay, Patvero and OmoFlow — products from LogaXP.",
+  description: "Explore NairaMove, Hearken, GatherPlux, BookMiz, HireAFixer, LogaDash, Flospay, Patvero and OmoFlow — products from LogaXP.",
   alternates: { canonical: "/products" },
 };
 

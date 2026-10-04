@@ -1,5 +1,16 @@
 const projects = [
   {
+    title: "NairaMove",
+    motionStyle: "workspace" as const,
+    description: "Money, moved like a message. Explore naira payments by name, QR code or payment link, with clear payment records and status updates. NairaMove brings personal wallet and merchant tools together, from reviewing a recipient to keeping track of sales and receipts. Available services depend on account eligibility and enabled funding options.",
+    categories: [],
+    link: "https://nairamove.com/",
+    tags: ["NairaPayments", "PersonalWallet", "MerchantTools", "PaymentRecords"],
+    scenes: [
+      { src: "/images/nairamove-merchant.webp", alt: "Shop owner using a phone, featured on NairaMove’s website" },
+    ],
+  },
+  {
     title: "Hearken",
     motionStyle: "scripture" as const,
     description: "Bring the Word into the room. Hearken connects scripture search, spoken-reference suggestions, live scenes and shared service preparation in a church media desk. Operators review passages privately and decide what appears on the congregation’s screen.",
