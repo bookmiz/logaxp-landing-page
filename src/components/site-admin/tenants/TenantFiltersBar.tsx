@@ -3,18 +3,12 @@
 import * as React from "react";
 import { Search, Plus, RefreshCcw } from "lucide-react";
 import { Input } from "@/logaxp/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/logaxp/components/ui/select";
 import { Button } from "@/logaxp/components/ui/button";
 
 export type TenantStatusFilter = "ALL" | "ACTIVE" | "SUSPENDED" | "DELETED";
 
 export function TenantFiltersBar({
+  tenants,
   search,
   onSearchChange,
   status,
@@ -25,6 +19,7 @@ export function TenantFiltersBar({
   onCreate,
   loading,
 }: {
+  tenants: {status:string}[];
   search: string;
   onSearchChange: (value: string) => void;
   status: TenantStatusFilter;
@@ -35,61 +30,20 @@ export function TenantFiltersBar({
   onCreate: () => void;
   loading?: boolean;
 }) {
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-slate-800/70 dark:bg-slate-950">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="w-full lg:max-w-md">
-          <Input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tenants"
-            leftIcon={<Search className="h-4 w-4" />}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <div className="min-w-0 sm:min-w-[170px]">
-            <Select value={status} onValueChange={(v) => onStatusChange(v as TenantStatusFilter)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All statuses</SelectItem>
-                <SelectItem value="ACTIVE">Active</SelectItem>
-                <SelectItem value="SUSPENDED">Suspended</SelectItem>
-                <SelectItem value="DELETED">Deleted</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="min-w-0 sm:min-w-[130px]">
-            <Select
-              value={String(pageSize)}
-              onValueChange={(v) => onPageSizeChange(Number(v))}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Rows" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10 / page</SelectItem>
-                <SelectItem value="20">20 / page</SelectItem>
-                <SelectItem value="50">50 / page</SelectItem>
-                <SelectItem value="100">100 / page</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button variant="outline" onClick={onRefresh} loading={loading}>
-            {!loading ? <RefreshCcw className="h-4 w-4" /> : null}
-            Refresh
-          </Button>
-
-          <Button onClick={onCreate}>
-            <Plus className="h-4 w-4" />
-            New Tenant
-          </Button>
-        </div>
-      </div>
+  return <div className="sa-directory-tools">
+    <div className="sa-options" role="group" aria-label="Organization status">
+      {(["ALL","ACTIVE","SUSPENDED","DELETED"] as const).map(key=>
+        <button key={key} aria-pressed={status===key} onClick={()=>onStatusChange(key)}>
+          {key[0]+key.slice(1).toLowerCase()} <b>{key==="ALL"?tenants.length:tenants.filter(t=>t.status===key).length}</b>
+        </button>)}
     </div>
-  );
+    <div className="sa-line">
+      <div className="sa-search"><Input aria-label="Search tenants" value={search} onChange={e=>onSearchChange(e.target.value)} placeholder="Search tenants" leftIcon={<Search size={15}/>}/></div>
+      <select aria-label="Rows per page" value={pageSize} onChange={e=>onPageSizeChange(Number(e.target.value))}>
+        {[10,20,50,100].map(n=><option key={n} value={n}>{n} / page</option>)}
+      </select>
+      <Button variant="outline" aria-label="Refresh tenants" onClick={onRefresh} loading={loading}><RefreshCcw size={15}/></Button>
+      <Button onClick={onCreate}><Plus size={16}/>New tenant</Button>
+    </div>
+  </div>;
 }

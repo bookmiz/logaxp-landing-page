@@ -95,7 +95,7 @@ export function BillingPlansManager() {
       toast.success("Plan created successfully");
       setCreateOpen(false);
       await loadPlans(true);
-    } catch (err) {
+    } catch {
       toast.error(apiError || "Failed to create plan");
     }
   };
@@ -107,7 +107,7 @@ export function BillingPlansManager() {
       toast.success("Plan updated");
       setEditTarget(null);
       await loadPlans(true);
-    } catch (err) {
+    } catch {
       toast.error(apiError || "Failed to update plan");
     }
   };
@@ -119,7 +119,7 @@ export function BillingPlansManager() {
       toast.success("Plan removed");
       setDeleteTarget(null);
       await loadPlans(true);
-    } catch (err) {
+    } catch {
       toast.error(apiError || "Failed to remove plan");
     }
   };
@@ -135,9 +135,6 @@ export function BillingPlansManager() {
             </div>
             <h1 className="text-2xl font-bold tracking-tight">Billing plans</h1>
           </div>
-          <p className="text-muted-foreground">
-            Manage the plans available to your tenants.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">

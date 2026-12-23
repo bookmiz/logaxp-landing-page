@@ -264,10 +264,10 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
     <div className="space-y-4">
 
       <div className="sa-directory">
-        <div className="sa-counts" role="group" aria-label="Filter members">
+        <div className="sa-options sa-member-filter" role="group" aria-label="Filter members">
           {([["total","All members",Users],["active","Active",UserCheck],["invited","Invited",Mail],["suspended","Suspended",PauseCircle],["removed","Removed",Archive],["owners","Owners",Crown]] as const).map(([key,label,Icon]) =>
             <button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>
-              <Icon size={17}/><span>{label}</span><strong>{loading?"…":counts[key]}</strong>
+              <Icon size={17}/><span>{label}</span><b>{loading?"…":counts[key]}</b>
             </button>)}
         </div>
         <div className="sa-tools">

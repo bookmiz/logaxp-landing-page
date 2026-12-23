@@ -52,9 +52,6 @@ export default function SecurityPage() {
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white">
                 Account security
               </h1>
-              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-                Manage your password and review account security.
-              </p>
             </div>
           </div>
         </div>

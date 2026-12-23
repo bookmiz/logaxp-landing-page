@@ -4,13 +4,10 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ArrowUpRight,
-  BarChart3,
   Building2,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  FileSearch,
   Layers3,
   Mail,
   RefreshCw,
@@ -47,7 +44,7 @@ function toDateInputValue(date: Date) {
 }
 
 function formatNumber(value?: number | null) {
-  return new Intl.NumberFormat("en-US").format(value ?? 0);
+  return value == null ? "—" : new Intl.NumberFormat("en-US").format(value);
 }
 
 function formatDateTime(value?: string | null) {
@@ -61,18 +58,6 @@ function formatDateTime(value?: string | null) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
-}
-
-function formatDateOnly(value?: string | null) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
   }).format(date);
 }
 
@@ -177,7 +162,7 @@ function Panel({
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
-        <div>
+        {title && <div>
           <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
             {title}
           </h3>
@@ -186,7 +171,7 @@ function Panel({
               {subtitle}
             </p>
           ) : null}
-        </div>
+        </div>}
         {right}
       </div>
       <div className="p-4 sm:p-5">{children}</div>
@@ -257,7 +242,7 @@ function Select({
   return (
     <select
       value={value}
-      aria-label="Filter selection"
+      aria-label={options[0]?.label}
       onChange={(e) => onChange(e.target.value)}
       className={cx(
         "h-9 w-full rounded-2xl border px-3 text-sm outline-none transition",
@@ -330,33 +315,21 @@ function MiniBars({
     );
   }
 
-  return (
-    <div className="space-y-3">
-      {data.map((item) => {
-        const width = Math.max(6, (item.count / max) * 100);
-
-        return (
-          <div key={item.label} className="space-y-1.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="truncate text-[12px] font-medium text-neutral-700 dark:text-white/70">
-                {item.label}
-              </div>
-              <div className="text-[12px] font-bold text-neutral-900 dark:text-white">
-                {formatNumber(item.count)}
-              </div>
-            </div>
-
-            <div className="h-2.5 overflow-hidden rounded-full bg-black/[0.05] dark:bg-white/[0.06]">
-              <div
-                className="h-full rounded-full bg-neutral-900 dark:bg-white"
-                style={{ width: `${width}%` }}
-              />
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  const peak = data.findIndex(item => item.count === max);
+  const interval = Math.ceil(data.length / 5);
+  return <div className={data.length > 12 ? "sa-plot sa-dense" : "sa-plot"} role="group" aria-label="Growth by period">
+    {data.map((item,index)=><div key={item.label}
+      className={[
+        index % interval === 0 && index < data.length * 0.86 && "sa-tick",
+        index === peak && "sa-peak",
+      ].filter(Boolean).join(" ")}
+      title={item.label + ": " + formatNumber(item.count)}
+    >
+      <span className="sr-only">{item.label}: {item.count}</span><span aria-hidden>{formatNumber(item.count)}</span>
+      <div><i style={{height:(item.count/max*100)+"%"}}/></div>
+      <small aria-hidden>{item.label}</small>
+    </div>)}
+  </div>;
 }
 
 function TablePagination({
@@ -411,6 +384,9 @@ export default function SiteAdminDashboardContent() {
   }, [today]);
   const defaultTo = useMemo(() => toDateInputValue(today), [today]);
 
+  const [series,setSeries] = useState<"tenants"|"users"|"employees"|"invitations">("tenants");
+  const [view,setView] = useState<"health"|"audit">("health");
+  const [period,setPeriod] = useState("30");
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
   const [groupBy, setGroupBy] = useState<"day" | "week" | "month">("day");
@@ -550,55 +526,39 @@ export default function SiteAdminDashboardContent() {
   return (
     <div className="space-y-5">
       {[overviewQuery, growthQuery, tenantHealthQuery, recentActivityQuery, auditQuery].some(query => query.isError) && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Some platform data could not be loaded. Refresh to try again; previously loaded data may still be shown.</p>}
-      <div className="admin-page-heading">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div>
-            <div className="admin-kicker">Your platform at a glance</div>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
-              Overview
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm text-neutral-600 dark:text-white/55">
-              Keep track of your tenants, people and daily operations.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:max-w-[540px]">
-            <Input type="date" value={from} onChange={setFrom} />
-            <Input type="date" value={to} onChange={setTo} />
-            <Select
-              value={groupBy}
-              onChange={(value) =>
-                setGroupBy(value as "day" | "week" | "month")
-              }
-              options={[
-                { label: "Daily", value: "day" },
-                { label: "Weekly", value: "week" },
-                { label: "Monthly", value: "month" },
-              ]}
-            />
-            <button
-              type="button"
-              onClick={refreshAll}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-2xl border border-black/10 bg-neutral-900 px-4 text-sm font-semibold text-white transition hover:opacity-90 dark:border-white/10 dark:bg-white dark:text-neutral-900"
-            >
-              <RefreshCw
-                className={cx("h-4 w-4", isRefreshing && "animate-spin")}
-              />
-              Refresh
-            </button>
-          </div>
+      <div className="admin-page-heading sa-line">
+        <h1>Platform overview</h1>
+        <div className="sa-line">
+          <label className="sa-period"><CalendarDays size={16}/>
+            <select aria-label="Reporting period" value={period} onChange={e=>{
+              const value=e.target.value;
+              setPeriod(value);
+              if(value==="custom") return;
+              const start=new Date(today);
+              start.setDate(start.getDate()-Number(value)+1);
+              setFrom(toDateInputValue(start)); setTo(defaultTo);
+              setTenantPage(1); setAuditPage(1);
+            }}>
+              {[7,30,90].map(n=><option key={n} value={n}>Last {n} days</option>)}
+              <option value="custom">Custom dates</option>
+            </select>
+          </label>
+          <button className="sa-open" aria-label="Refresh overview" title="Refresh overview" onClick={refreshAll}><RefreshCw size={16} className={isRefreshing?"animate-spin":""}/></button>
         </div>
       </div>
-
-      {overviewQuery.isPending ? <div role="status"><SkeletonRows rows={2} /><span className="sr-only">Loading platform metrics</span></div> : overviewQuery.isError && !overview ? <p className="text-sm text-slate-500">Platform metrics are unavailable.</p> : <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      {period==="custom" && <div className="sa-line sa-dates">
+        <label>From <input type="date" max={to} value={from} onChange={e=>{if(e.target.value && e.target.value<=to){setFrom(e.target.value);setTenantPage(1);setAuditPage(1)}}}/></label>
+        <label>To <input type="date" min={from} value={to} onChange={e=>{if(e.target.value && e.target.value>=from){setTo(e.target.value);setTenantPage(1);setAuditPage(1)}}}/></label>
+      </div>}
+      {overviewQuery.isPending ? <div role="status"><SkeletonRows rows={2} /><span className="sr-only">Loading platform metrics</span></div> : overviewQuery.isError && !overview ? <p className="text-sm text-slate-500">Platform metrics are unavailable.</p> : <div className="sa-overview-stats">
         <StatCard
-          label="Active Tenants"
+          label="Active tenants"
           value={formatNumber(overview?.tenants.active)}
           meta={`${formatNumber(overview?.tenants.total)} total`}
           icon={<Building2 className="h-5 w-5" />}
         />
         <StatCard
-          label="Platform Users"
+          label="Accounts"
           value={formatNumber(overview?.users.total)}
           meta={`${formatNumber(overview?.users.active)} active`}
           icon={<Users className="h-5 w-5" />}
@@ -612,19 +572,17 @@ export default function SiteAdminDashboardContent() {
         <StatCard
           label="Invitations"
           value={formatNumber(overview?.invitations.total)}
-          meta={`${formatNumber(overview?.invitations.pending)} pending`}
+          meta="Total"
           icon={<Mail className="h-5 w-5" />}
         />
         <StatCard
-          label="Audit Logs"
+          label="Audit events"
           value={formatNumber(overview?.activity.auditLogs)}
-          meta={`${formatDateOnly(overview?.range.from)} → ${formatDateOnly(
-            overview?.range.to,
-          )}`}
+          meta="In selected period"
           icon={<Activity className="h-5 w-5" />}
         />
         <StatCard
-          label="Published Showcases"
+          label="Published"
           value={formatNumber(overview?.showcases.published)}
           meta={`${formatNumber(overview?.showcases.total)} total`}
           icon={<Layers3 className="h-5 w-5" />}
@@ -632,88 +590,38 @@ export default function SiteAdminDashboardContent() {
       </div>
 
       }
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-8">
-          <Panel
-            title="Growth Trends"
-            subtitle={`Grouped by ${groupBy}`}
-            right={
-              <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-[11px] font-semibold text-neutral-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
-                <BarChart3 className="h-3.5 w-3.5" />
-                Growth over time
-              </div>
-            }
-          >
-            {growthQuery.isLoading ? (
-              <SkeletonRows rows={6} />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="mb-4 text-sm font-bold text-neutral-900 dark:text-white">
-                    Tenant Growth
-                  </div>
-                  <MiniBars data={growth?.tenants} />
-                </div>
-
-                <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="mb-4 text-sm font-bold text-neutral-900 dark:text-white">
-                    User Growth
-                  </div>
-                  <MiniBars data={growth?.users} />
-                </div>
-
-                <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="mb-4 text-sm font-bold text-neutral-900 dark:text-white">
-                    Employee Growth
-                  </div>
-                  <MiniBars data={growth?.employees} />
-                </div>
-
-                <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="mb-4 text-sm font-bold text-neutral-900 dark:text-white">
-                    Invitation Flow
-                  </div>
-                  <MiniBars data={growth?.invitations} />
-                </div>
-              </div>
-            )}
-          </Panel>
-
-          <Panel
-            title="Tenant Health"
-            subtitle="Per-tenant operational footprint and recent activity"
-            right={
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-[220px]">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-white/35" />
-                  <Input
-                    value={tenantSearch}
-                    onChange={(value) => {
-                      setTenantPage(1);
-                      setTenantSearch(value);
-                    }}
-                    placeholder="Search tenant name or slug"
-                    className="pl-10"
-                  />
-                </div>
-
-                <Select
-                  value={tenantStatus}
-                  onChange={(value) => {
-                    setTenantPage(1);
-                    setTenantStatus((value as TenantStatus) || "");
-                  }}
-                  className="min-w-[170px]"
-                  options={[
-                    { label: "All statuses", value: "" },
-                    { label: "Active", value: "ACTIVE" },
-                    { label: "Suspended", value: "SUSPENDED" },
-                    { label: "Deleted", value: "DELETED" },
-                  ]}
-                />
-              </div>
-            }
-          >
+      <div className="sa-insights">
+        <Panel title="Growth" right={<div className="sa-line">
+          <select aria-label="Growth metric" value={series} onChange={e=>setSeries(e.target.value as typeof series)}>
+            <option value="tenants">Tenants</option><option value="users">Accounts</option>
+            <option value="employees">Employees</option><option value="invitations">Invitations</option>
+          </select>
+          <select aria-label="Group growth by" value={groupBy} onChange={e=>setGroupBy(e.target.value as typeof groupBy)}>
+            <option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option>
+          </select>
+        </div>}>
+          {growthQuery.isError ? <p role="alert">Growth data unavailable.</p> : growthQuery.isLoading?<SkeletonRows rows={2}/>:<MiniBars data={growth?.[series]}/>}
+        </Panel>
+        <Panel title="Needs attention">
+          <dl className="sa-attention">
+            {Object.entries({"Pending invitations":overview?.invitations.pending,"Suspended tenants":overview?.tenants.suspended,"Disabled accounts":overview?.users.disabled,"Onboarding employees":overview?.employees.onboarding}).map(([label,value])=>
+              <div key={label}><dt>{label}</dt><dd>{value==null?"—":formatNumber(value)}</dd></div>)}
+          </dl>
+        </Panel>
+      </div>
+      <div className="sa-options" role="group" aria-label="Platform records">
+        <button aria-pressed={view==="health"} onClick={()=>setView("health")}>Tenant health</button>
+        <button aria-pressed={view==="audit"} onClick={()=>setView("audit")}>Audit events</button>
+      </div>
+      {view==="health" ? <Panel title="" right={
+        <div className="sa-record-filters">
+          <div className="relative"><Search className="absolute left-3 top-3" size={14}/>
+            <Input value={tenantSearch} onChange={value=>{setTenantPage(1);setTenantSearch(value)}} placeholder="Find a tenant" className="pl-10"/>
+          </div>
+          <Select value={tenantStatus} onChange={value=>{setTenantPage(1);setTenantStatus(value as TenantStatus | "")}}
+            options={[{label:"All statuses",value:""},{label:"Active",value:"ACTIVE"},{label:"Suspended",value:"SUSPENDED"},{label:"Deleted",value:"DELETED"}]}/>
+        </div>
+      }>
             {tenantHealthQuery.isLoading ? (
               <SkeletonRows rows={8} />
             ) : !tenantHealth?.items.length ? (
@@ -751,13 +659,7 @@ export default function SiteAdminDashboardContent() {
                 />
               </>
             )}
-          </Panel>
-
-          <Panel
-            title="Audit Console"
-            subtitle="Review recent changes and administrative actions"
-            right={
-              <div className="flex flex-wrap items-center gap-2">
+          </Panel> : <Panel title="" right={<div className="sa-record-filters">
                 <div className="relative min-w-[220px]">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-white/35" />
                   <Input
@@ -875,20 +777,8 @@ export default function SiteAdminDashboardContent() {
                 />
               </>
             )}
-          </Panel>
-        </div>
-
-        <div className="space-y-5 xl:col-span-4">
-          <Panel
-            title="Live Activity Feed"
-            subtitle="Latest changes across your platform"
-            right={
-              <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-[11px] font-semibold text-neutral-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Recent
-              </div>
-            }
-          >
+          </Panel>}
+      <Panel title="Recent activity">
             {recentActivityQuery.isLoading ? (
               <SkeletonRows rows={7} />
             ) : !feedItems.length ? (
@@ -897,7 +787,7 @@ export default function SiteAdminDashboardContent() {
                 subtitle="New account and workspace activity will appear here."
               />
             ) : (
-              <div className="space-y-3">
+              <div className="sa-feed">
                 {feedItems.map((item) => (
                   <div
                     key={item.id}
@@ -925,109 +815,6 @@ export default function SiteAdminDashboardContent() {
             )}
           </Panel>
 
-          <Panel
-            title="Platform Snapshot"
-            subtitle="A closer look at your platform"
-          >
-            <div className="space-y-3">
-              <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-white/45">
-                      Pending Invitations
-                    </div>
-                    <div className="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
-                      {formatNumber(overview?.invitations.pending)}
-                    </div>
-                  </div>
-                  <Mail className="h-5 w-5 text-neutral-700 dark:text-white/75" />
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-white/45">
-                      Suspended Tenants
-                    </div>
-                    <div className="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
-                      {formatNumber(overview?.tenants.suspended)}
-                    </div>
-                  </div>
-                  <Building2 className="h-5 w-5 text-neutral-700 dark:text-white/75" />
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-white/45">
-                      Disabled Users
-                    </div>
-                    <div className="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
-                      {formatNumber(overview?.users.disabled)}
-                    </div>
-                  </div>
-                  <Users className="h-5 w-5 text-neutral-700 dark:text-white/75" />
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-white/45">
-                      Onboarding Employees
-                    </div>
-                    <div className="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
-                      {formatNumber(overview?.employees.onboarding)}
-                    </div>
-                  </div>
-                  <Activity className="h-5 w-5 text-neutral-700 dark:text-white/75" />
-                </div>
-              </div>
-            </div>
-          </Panel>
-
-          <Panel title="Quick Access" subtitle="Shortcuts to your everyday work">
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                {
-                  href: "/site-admin/tenants",
-                  label: "Manage tenants",
-                  icon: <Building2 className="h-4 w-4" />,
-                },
-                {
-                  href: "/site-admin/audit",
-                  label: "Open audit console",
-                  icon: <FileSearch className="h-4 w-4" />,
-                },
-                {
-                  href: "/site-admin/showcases",
-                  label: "Review showcases",
-                  icon: <Layers3 className="h-4 w-4" />,
-                },
-                {
-                  href: "/site-admin/users",
-                  label: "Inspect users",
-                  icon: <Users className="h-4 w-4" />,
-                },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex items-center justify-between rounded-2xl border border-black/10 bg-white/70 px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:hover:bg-white/[0.06]"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    {item.icon}
-                    {item.label}
-                  </span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              ))}
-            </div>
-          </Panel>
-        </div>
-      </div>
     </div>
   );
 }

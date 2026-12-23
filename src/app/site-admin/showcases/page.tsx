@@ -242,7 +242,7 @@ function SectionTitle({
   return (
     <div className="admin-page-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <div className="admin-kicker">Website / Publishing</div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {title}
         </h1>
         {subtitle ? (
@@ -1514,8 +1514,7 @@ export default function SiteAdminShowcasePage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Publishing"
-        subtitle="Manage articles, product stories and the media that brings them to life."
+        title="Content library"
         right={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={() => listQ.refetch()} disabled={busy}>
@@ -1534,8 +1533,7 @@ export default function SiteAdminShowcasePage() {
         }
       />
 
-      <Card className="rounded-3xl">
-        <CardContent className="grid gap-4 p-5 lg:grid-cols-[1.2fr_repeat(4,0.7fr)_auto]">
+      <div className="sa-record-filters">
           <input
             className={fieldClassName()}
             placeholder="Search title, slug, description..."
@@ -1566,6 +1564,9 @@ export default function SiteAdminShowcasePage() {
             <option value="ARCHIVED">ARCHIVED</option>
           </select>
 
+      </div>
+      <details className="sa-filter"><summary>More filters {filters.featured!==undefined||filters.includeDeleted?"· Applied":""}</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <select
             className={fieldClassName()}
             value={
@@ -1621,7 +1622,7 @@ export default function SiteAdminShowcasePage() {
           <Button
             variant="outline"
             onClick={() =>
-              setFilters((p: AdminListShowcasesDto) => ({
+              setFilters(() => ({
                 q: "",
                 status: undefined,
                 featured: undefined,
@@ -1633,48 +1634,19 @@ export default function SiteAdminShowcasePage() {
           >
             Reset
           </Button>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="sa-stat rounded-3xl">
-          <CardContent className="p-5">
-            <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Total</div>
-            <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-50">{meta.total ?? 0}</div>
-          </CardContent>
-        </Card>
-        <Card className="sa-stat rounded-3xl">
-          <CardContent className="p-5">
-            <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Published</div>
-            <div className="mt-2 text-3xl font-semibold text-emerald-700 dark:text-emerald-300">
-              {rows.filter((r: ShowcaseProject) => r.status === "PUBLISHED").length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="sa-stat rounded-3xl">
-          <CardContent className="p-5">
-            <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Draft</div>
-            <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-50">
-              {rows.filter((r: ShowcaseProject) => r.status === "DRAFT").length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="sa-stat rounded-3xl">
-          <CardContent className="p-5">
-            <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Featured</div>
-            <div className="mt-2 text-3xl font-semibold text-lime-700 dark:text-lime-300">
-              {rows.filter((r: ShowcaseProject) => r.featured).length}
-            </div>
-          </CardContent>
-        </Card>
+        </div>
+      </details>
+      <div className="sa-summary">
+        {meta.total != null && <strong>{meta.total} {meta.total === 1 ? "result" : "results"}</strong>}
+        <span>On this page</span>
+        <span>{rows.filter(r=>r.status==="PUBLISHED").length} published</span>
+        <span>{rows.filter(r=>r.status==="DRAFT").length} drafts</span>
+        <span>{rows.filter(r=>r.featured).length} featured</span>
       </div>
-
-      <Card className="rounded-3xl">
-        <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <CardTitle className="text-base">Publication time</CardTitle>
+      <details className="sa-filter"><summary>{publishAt?"Scheduled for "+publishAt.replace("T"," "):"Publish immediately · Change time"}</summary>
           <div className="flex flex-wrap items-center gap-2">
             <input
-              type="datetime-local"
+              type="datetime-local" aria-label="Publication time"
               className={fieldClassName()}
               value={publishAt}
               onChange={(e) => setPublishAt(e.target.value)}
@@ -1683,8 +1655,7 @@ export default function SiteAdminShowcasePage() {
               Leave empty to publish immediately.
             </div>
           </div>
-        </CardHeader>
-      </Card>
+      </details>
 
       {listQ.isLoading ? (
         <Card className="rounded-3xl">

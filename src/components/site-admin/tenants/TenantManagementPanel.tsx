@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Tenant, CreateTenantInput, UpdateTenantInput } from "@/logaxp/lib/tenants/tenant.types";
 import { useTenants } from "@/logaxp/hooks/useTenants";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
+import { Card, CardContent } from "@/logaxp/components/ui/card";
 import { Skeleton } from "@/logaxp/components/ui/skeleton";
 import { Pagination } from "@/logaxp/components/ui/pagination";
 import { EmptyState } from "@/logaxp/components/ui/empty-state";
@@ -21,7 +21,6 @@ import {
   DialogTitle,
 } from "@/logaxp/components/ui/dialog";
 
-import { TenantStatsCards } from "./TenantStatsCards";
 import { TenantFiltersBar, type TenantStatusFilter } from "./TenantFiltersBar";
 import { TenantTable } from "./TenantTable";
 import { TenantCreateEditDialog } from "./TenantCreateEditDialog";
@@ -70,7 +69,6 @@ export default function TenantManagementPanel() {
   // Details drawer state
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [detailsTenant, setDetailsTenant] = React.useState<Tenant | null>(null);
-  const [detailsTab, setDetailsTab] = React.useState<TenantDetailsTab>("overview");
 
   const loadTenants = React.useCallback(async () => {
     try {
@@ -107,9 +105,9 @@ export default function TenantManagementPanel() {
         t.name.toLowerCase().includes(q) ||
         t.slug.toLowerCase().includes(q) ||
         (t.planKey ?? "").toLowerCase().includes(q) ||
-        t.timezone.toLowerCase().includes(q) ||
-        t.locale.toLowerCase().includes(q) ||
-        t.currency.toLowerCase().includes(q)
+        (t.timezone ?? "").toLowerCase().includes(q) ||
+        (t.locale ?? "").toLowerCase().includes(q) ||
+        (t.currency ?? "").toLowerCase().includes(q)
       );
     });
   }, [tenants, search, statusFilter]);
@@ -205,11 +203,11 @@ export default function TenantManagementPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="admin-page-heading"><div className="admin-kicker">Platform / Organizations</div><h1>Tenants</h1><p className="mt-2 text-sm text-slate-500">Manage organizations and the people who work in them.</p></div><div>
+      <div className="admin-page-heading"><h1>Organizations</h1></div><div>
           <TenantFiltersBar
             search={search}
             onSearchChange={setSearch}
-            status={statusFilter}
+            status={statusFilter} tenants={tenants}
             onStatusChange={setStatusFilter}
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
@@ -217,17 +215,6 @@ export default function TenantManagementPanel() {
             onCreate={() => setCreateOpen(true)}
             loading={loading}
           /></div>
-      {/* Stats */}
-      {initialLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-[96px] rounded-2xl" />
-          ))}
-        </div>
-      ) : (
-        <TenantStatsCards tenants={tenants} />
-      )}
-
       {/* Errors */}
       {error ? (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
@@ -240,12 +227,7 @@ export default function TenantManagementPanel() {
 
       {/* Table */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Tenants</CardTitle>
-          <CardDescription>
-            Showing {filtered.length} result{filtered.length === 1 ? "" : "s"} ({tenants.length} total)
-          </CardDescription>
-        </CardHeader>
+        <div className="sa-result" role="status">{initialLoading?"Loading…":filtered.length + (filtered.length === 1 ? " organization" : " organizations")}</div>
         <CardContent className="space-y-4">
           {initialLoading ? (
             <div className="space-y-3">
@@ -296,7 +278,7 @@ export default function TenantManagementPanel() {
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
         tenant={detailsTenant}
-        initialTab={detailsTab}
+        initialTab="overview"
         onTenantChange={patchDetailsTenant}
       />
 

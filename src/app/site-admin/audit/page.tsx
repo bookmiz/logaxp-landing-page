@@ -2,15 +2,11 @@
 
 import * as React from "react";
 import {
-  Activity,
   ChevronLeft,
   ChevronRight,
   Eye,
   RefreshCcw,
   Search,
-  ShieldCheck,
-  FileJson,
-  History,
 } from "lucide-react";
 
 import { useAuditLog, useAuditLogs, useAuditSummary } from "@/logaxp/hooks/useAudit";
@@ -88,41 +84,6 @@ function JsonBlock({
         {prettyJson(value)}
       </pre>
     </div>
-  );
-}
-
-function SummaryCard({
-  title,
-  value,
-  hint,
-  icon,
-}: {
-  title: string;
-  value: React.ReactNode;
-  hint?: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <Card className="sa-stat rounded-3xl">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {title}
-            </div>
-            <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-50">
-              {value}
-            </div>
-            {hint ? (
-              <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">{hint}</div>
-            ) : null}
-          </div>
-          <div className="grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
-            {icon}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -338,51 +299,16 @@ export default function SiteAdminAuditLogsPage() {
     <div className="space-y-6">
       <div className="admin-page-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="admin-kicker">Administration / Activity</div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            Audit trail
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            See who changed what and when. Open an event for the full request.
-          </p>
+          <h1>Event history</h1>
         </div>
-
         <Button variant="outline" onClick={() => { listQ.refetch(); summaryQ.refetch(); }}>
           <RefreshCcw className={cx("mr-2 h-4 w-4", (listQ.isFetching || summaryQ.isFetching) && "animate-spin")} />
           Refresh
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <SummaryCard
-          title="Total Logs"
-          value={summaryQ.data?.total ?? 0}
-          hint="Matching current filters"
-          icon={<History className="h-5 w-5" />}
-        />
-        <SummaryCard
-          title="Visible Rows"
-          value={rows.length}
-          hint={`Page ${meta.page ?? 1}`}
-          icon={<FileJson className="h-5 w-5" />}
-        />
-        <SummaryCard
-          title="Top three actions"
-          value={topActions.slice(0, 3).map((x) => x.count).reduce((a, b) => a + b, 0)}
-          hint="Combined event count"
-          icon={<Activity className="h-5 w-5" />}
-        />
-        <SummaryCard
-          title="Security Context"
-          value={rows.filter((x) => Boolean(x.actorUserId || x.actorMembershipId)).length}
-          hint="Rows with actor context"
-          icon={<ShieldCheck className="h-5 w-5" />}
-        />
-      </div>
-
-      <details className="sa-filter rounded-2xl border bg-white p-4">
-        <summary>Search &amp; filter events</summary>
-        <div className="mt-4 grid gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          <div className="relative lg:col-span-2 xl:col-span-2">
+      <div className="sa-record-filters">
+          <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               className={cx(fieldClassName(), "pl-9")}
@@ -413,6 +339,10 @@ export default function SiteAdminAuditLogsPage() {
             <option value="UNPUBLISH">UNPUBLISH</option>
           </select>
 
+      </div>
+      <details className="sa-filter">
+        <summary>Advanced filters {Object.entries(filters).some(([k,v])=>!["page","pageSize","q","action"].includes(k)&&v)?"· Applied":""}</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <input
             className={fieldClassName()}
             placeholder="Entity type"
@@ -455,19 +385,21 @@ export default function SiteAdminAuditLogsPage() {
             onChange={(e) => setFilters((p) => ({ ...p, requestId: e.target.value, page: 1 }))}
           />
 
+          <label className="grid gap-1 text-xs">Events from
           <input
-            type="datetime-local"
+            type="datetime-local" aria-label="Events from"
             className={fieldClassName()}
             value={filters.from ?? ""}
             onChange={(e) => setFilters((p) => ({ ...p, from: e.target.value, page: 1 }))}
-          />
+          /></label>
 
+          <label className="grid gap-1 text-xs">Events to
           <input
-            type="datetime-local"
+            type="datetime-local" aria-label="Events to"
             className={fieldClassName()}
             value={filters.to ?? ""}
             onChange={(e) => setFilters((p) => ({ ...p, to: e.target.value, page: 1 }))}
-          />
+          /></label>
 
           <select
             className={fieldClassName()}
@@ -489,14 +421,14 @@ export default function SiteAdminAuditLogsPage() {
           <Button variant="outline" onClick={resetFilters}>
             Reset
           </Button></div></details>
-      <details className="sa-filter rounded-2xl border bg-white p-4"><summary>Frequent actions and entities</summary><div className="mt-4 grid gap-6 xl:grid-cols-2">
+      <details className="sa-filter"><summary>Top actions and entities</summary><div className="mt-4 grid gap-6 xl:grid-cols-2">
         <TopActionCount title="Top Actions" items={topActions} />
         <TopActionCount title="Top Entity Types" items={topEntities} />
       </div></details>
 
       <Card className="overflow-hidden rounded-3xl">
         <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-          <CardTitle className="text-base">Audit Entries</CardTitle>
+          <CardTitle className="text-sm">{listQ.isError?"Events unavailable":listQ.isLoading?"Loading…":meta.total == null ? "Events" : meta.total + (meta.total === 1 ? " event" : " events")}</CardTitle>
         </CardHeader>
 
         <CardContent className="p-0">

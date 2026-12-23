@@ -4,17 +4,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity,
   AlertTriangle,
   ArrowUpRight,
-  BadgeCheck,
   Building2,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock3,
   Eye,
-  FileKey2,
   Filter,
   KeyRound,
   Loader2,
@@ -22,11 +18,9 @@ import {
   Mail,
   RefreshCcw,
   Search,
-  Shield,
   ShieldAlert,
   Trash2,
   UserCheck,
-  UserCog,
   UserRound,
   UserX,
   Users,
@@ -56,7 +50,6 @@ import type {
   MembershipLite,
   RefreshTokenLite,
   ResolvePasswordIssueDto,
-  SiteAdminUserDetails,
   SiteAdminUserListItem,
   TokenKind,
   UserStatus,
@@ -78,18 +71,6 @@ function formatDateTime(value?: string | null) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
-}
-
-function formatDate(value?: string | null) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
   }).format(date);
 }
 
@@ -802,19 +783,7 @@ export default function SiteAdminUsersWorkspace({
   return (
     <div className="space-y-5">
       <section className="admin-page-heading">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div>
-            <div className="admin-kicker">Platform / Access
-            </div>
-
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
-              People
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm text-neutral-600 dark:text-white/55">
-              Manage accounts, access and recovery across your platform.
-            </p>
-          </div>
-
+        <div className="sa-line justify-between"><h1>Account access</h1>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -849,44 +818,10 @@ export default function SiteAdminUsersWorkspace({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
-        <StatCard
-          label="Total in View"
-          value={String(topStats.total)}
-          icon={<Users className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Active"
-          value={String(topStats.active)}
-          icon={<UserCheck className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Suspended"
-          value={String(topStats.suspended)}
-          icon={<ShieldAlert className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Site Admins"
-          value={String(topStats.siteAdmins)}
-          icon={<Shield className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Verified Emails"
-          value={String(topStats.verified)}
-          icon={<BadgeCheck className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Active Sessions"
-          value={String(topStats.sessions)}
-          icon={<Clock3 className="h-5 w-5" />}
-        />
-      </div>
-
       <SectionCard
-        title="User Directory"
-        subtitle="Select a person to review their account and access."
+        title={activeListQuery.isError?"Accounts unavailable":activeListQuery.isLoading?"Loading…":topStats.total + (topStats.total === 1 ? " account" : " accounts")}
         right={
-          <div className="inline-flex rounded-2xl border border-black/10 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="sa-options">
             <button
               type="button" aria-pressed={tab === "all"}
               onClick={() => {
@@ -900,7 +835,7 @@ export default function SiteAdminUsersWorkspace({
                   : "text-neutral-600 dark:text-white/60",
               )}
             >
-              All users
+              All accounts
             </button>
             <button
               type="button" aria-pressed={tab === "logged-in"}
@@ -950,7 +885,7 @@ export default function SiteAdminUsersWorkspace({
 
         </div>
         <details className="sa-filter">
-          <summary>More filters &amp; sorting{(siteAdminFilter || membershipStatusFilter || tenantIdFilter || includeDeleted || sortBy!=="createdAt" || sortOrder!=="desc") ? " · Applied" : ""}</summary>
+          <summary>Filters &amp; sorting{(siteAdminFilter || membershipStatusFilter || tenantIdFilter || includeDeleted || sortBy!=="createdAt" || sortOrder!=="desc") ? " · Applied" : ""}</summary>
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <SelectInput
             value={siteAdminFilter}
@@ -1053,7 +988,13 @@ export default function SiteAdminUsersWorkspace({
 
           </div></details>
 
-        <div className="mt-5 overflow-hidden rounded-[28px] border border-black/10 dark:border-white/10">
+        {activeList && activeList.items.length>0 && <div className="sa-summary">
+          <strong>On this page</strong>
+          <span>{topStats.active} active</span><span>{topStats.suspended} suspended</span>
+          <span>{topStats.siteAdmins} site admins</span><span>{topStats.verified} verified</span>
+          <span>{topStats.sessions} sessions</span>
+        </div>}
+        <div className="mt-3 overflow-hidden rounded-[28px] border border-black/10 dark:border-white/10">
           <div className="hidden grid-cols-12 gap-3 border-b border-black/10 bg-black/[0.03] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/40 lg:grid">
             <div className="col-span-4">Person</div>
             <div className="col-span-2">Status</div>
@@ -1064,7 +1005,7 @@ export default function SiteAdminUsersWorkspace({
 
           {activeListQuery.isLoading ? (
             <LoadingBlock label="Loading users..." />
-          ) : !activeList?.items?.length ? (
+          ) : activeListQuery.isError ? <p role="alert" className="p-4">Could not load accounts. Use Refresh to retry.</p> : !activeList?.items?.length ? (
             <div className="p-5">
               <EmptyState
                 title="No users found"
@@ -1087,9 +1028,9 @@ export default function SiteAdminUsersWorkspace({
                       <div className="font-semibold text-neutral-900 transition hover:text-neutral-600 dark:text-white dark:hover:text-white/70">
                         {getUserName(user)}
                       </div>
-                      <div className="mt-1 text-[12px] text-neutral-500 dark:text-white/45">
+                      {getUserName(user) !== user.email && <div className="mt-1 text-[12px] text-neutral-500 dark:text-white/45">
                         {user.email}
-                      </div>
+                      </div>}
                     </button>
                   </div>
 
