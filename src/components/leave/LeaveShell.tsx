@@ -27,7 +27,7 @@ export function LeaveShell({
   children: React.ReactNode;
   requiredAnyPermissions?: string[];
 }) {
-  const membership = useAuthStore((s) => s.membership as any);
+  const membership = useAuthStore((s) => s.membership);
   const perms = (membership?.permissions ?? []) as string[];
 
   const allowed = hasAnyPermission(perms, requiredAnyPermissions);
@@ -39,7 +39,7 @@ export function LeaveShell({
       pill={pill ?? "Time & Leave • Leave"}
       actions={actions}
       // if you already gate via capabilities elsewhere, leave it empty:
-      requiredAnyCapabilities={["portal.time"]}
+      requiredAnyCapabilities={["portal.leave"]}
     >
       {!allowed ? (
         <Card className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">

@@ -4,6 +4,7 @@ import { cn } from "@/logaxp/lib/cn";
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-ui-card=""
       className={cn(
         [
           "rounded-2xl border bg-white shadow-sm",

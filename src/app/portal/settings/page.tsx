@@ -1,205 +1,46 @@
 "use client";
 
-import React, { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, KeyRound, ShieldCheck, Users } from "lucide-react";
+import { useAuthStore } from "@/logaxp/stores/useAuthStore";
+import { getMembershipLabel } from "@/logaxp/lib/auth/portalAuthz";
+import { tenantService } from "@/logaxp/lib/tenants/tenantService";
+import WorkspaceSwitcher from "@/logaxp/components/auth/WorkspaceSwitcher";
 
-interface SettingsSectionProps {
-  title: string;
-  children: React.ReactNode;
-}
-
-interface SettingRowProps {
-  label: string;
-  children: React.ReactNode;
-}
-
-interface ToggleProps {
-  checked: boolean;
-  onChange: () => void;
-}
-
-// Settings Content Component  
-const SettingsContent = () => {
-  const [notifications, setNotifications] = useState(true);
-  const [emailAlerts, setEmailAlerts] = useState(false);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const handleChangePassword = () => {
-    // Handle password change logic here
-    console.log("Password change requested");
-    setShowPasswordModal(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-  };
-
-  // Settings Section
-  const SettingsSection: React.FC<SettingsSectionProps> = ({ title, children }) => (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{title}</h3>
-      {children}
+export default function SettingsPage(){
+  const {tenant,membership,user,employee} = useAuthStore();
+  const canReview = Boolean(membership?.isOwner || membership?.permissions.includes("tenant.settings.read"));
+  const {data,isError,isPending,refetch} = useQuery({
+    queryKey:["workspace-settings",tenant?.id,membership?.id],
+    enabled:Boolean(tenant && canReview),
+    queryFn:()=>tenantService.getSettings(tenant!.id),
+    retry:false,
+  });
+  const name = [employee?.firstName, employee?.lastName].filter(Boolean).join(" ");
+  return <section className="portal-insights">
+    <div className="portal-module-heading flex flex-wrap items-center justify-between gap-4">
+      <div><p className="portal-kicker">{tenant?.name}</p><h1>Workspace settings</h1></div>
+      <WorkspaceSwitcher/>
     </div>
-  );
-
-  const SettingRow: React.FC<SettingRowProps> = ({ label, children }) => (
-    <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 last:border-b-0">
-      <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
-      {children}
+    <div className="insight-grid">
+      <article><Users className="mb-5 text-emerald-700"/><h2>{name || "My account"}</h2>
+        <p className="mt-2 break-all">{user?.email}</p>
+        <div className="insight-note">Workspace role <b>{getMembershipLabel(membership)}</b></div>
+        {membership?.permissions.includes("tenant.members.read") && <Link className="insight-action mt-4" href="/portal/settings/team">Team settings <ArrowUpRight size={16}/></Link>}
+      </article>
+      <article><KeyRound className="mb-5 text-violet-700"/><h2>Account security</h2>
+        <p className="my-4">Your password applies to every workspace you access with this account.</p>
+        <Link href="/portal/settings/security/change-password" className="insight-action">Change password <ArrowUpRight size={16}/></Link>
+      </article>
+      {canReview && <article><ShieldCheck className="mb-5 text-sky-700"/><h2>Sign-in policies</h2>
+        {isPending ? <p role="status">Loading policies…</p> : isError ? <button className="insight-action mt-4" onClick={()=>void refetch()}>Retry loading policies</button> :
+          data?.tenantId === tenant?.id && data ? <>
+            <div className="insight-note">Email verification <b>{data.requireEmailVerify ? "Required" : "Optional"}</b></div>
+            <div className="insight-note">Multi-factor sign-in <b>{data.enforceMfa ? "Required" : "Optional"}</b></div>
+            <div className="insight-note">Password sign-in <b>{data.allowPasswordAuth ? "Allowed" : "Disabled"}</b></div>
+          </> : <p className="mt-4">No workspace policies to display.</p>}
+      </article>}
     </div>
-  );
-
-  const Toggle: React.FC<ToggleProps> = ({ checked, onChange }) => (
-    <button
-      onClick={onChange}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-        checked ? "bg-indigo-600" : "bg-gray-300 dark:bg-gray-600"
-      }`}
-    >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-          checked ? "translate-x-6" : "translate-x-1"
-        }`}
-      />
-    </button>
-  );
-
-  return (
-    <main className="flex-1 p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 overflow-y-auto">
-      <div className="max-w-4xl space-y-6">
-        {/* Profile Settings */}
-        <SettingsSection title="Profile">
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Full Name
-              </label>
-              <input
-                type="text"
-                defaultValue="Olivia Chen"
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                defaultValue="olivia@logaxp.com"
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-        </SettingsSection>
-
-        {/* Notifications */}
-        <SettingsSection title="Notifications">
-          <div>
-            <SettingRow label="Push Notifications">
-              <Toggle checked={notifications} onChange={() => setNotifications(!notifications)} />
-            </SettingRow>
-            <SettingRow label="Email Alerts">
-              <Toggle checked={emailAlerts} onChange={() => setEmailAlerts(!emailAlerts)} />
-            </SettingRow>
-          </div>
-        </SettingsSection>
-
-        {/* Security */}
-        <SettingsSection title="Security">
-          <div className="pt-2">
-            <button 
-              onClick={() => setShowPasswordModal(true)}
-              className="px-4 py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors"
-            >
-              Change Password
-            </button>
-          </div>
-        </SettingsSection>
-
-        {/* Save Button */}
-        <div className="flex justify-end">
-          <button className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors">
-            Save Changes
-          </button>
-        </div>
-      </div>
-
-      {/* Change Password Modal */}
-      {showPasswordModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 w-full max-w-md border border-gray-200 dark:border-gray-700">
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Change Password</h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Current Password
-                </label>
-                <input
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  New Password
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Confirm New Password
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end space-x-3 mt-6">
-              <button
-                onClick={() => {
-                  setShowPasswordModal(false);
-                  setCurrentPassword("");
-                  setNewPassword("");
-                  setConfirmPassword("");
-                }}
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleChangePassword}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors"
-              >
-                Update Password
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </main>
-  );
-};
-
-// Main Settings Page Component
-export default function SettingsPage() {
-  return <SettingsContent />;
+  </section>;
 }

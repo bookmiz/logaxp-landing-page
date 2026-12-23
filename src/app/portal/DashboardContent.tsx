@@ -11,7 +11,7 @@ import type { Project } from "@/logaxp/lib/project-management/projectManagement.
 import { hasAnyCapability, isWorkspaceSiteAdmin } from "@/logaxp/lib/auth/portalAuthz";
 import s from "./overview.module.css";
 
-type Overview = {
+export type Overview = {
   scope: "workspace" | "personal";
   asOf: string;
   employees: number;

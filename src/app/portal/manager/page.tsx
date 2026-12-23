@@ -275,20 +275,19 @@ export default function ManagerHomePage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[28px] border bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 px-4 py-4 text-white shadow-sm">
+      <div className="portal-module-heading">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_30%)]" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
-            <Badge className="rounded-full border-white/20 bg-white/10 text-white hover:bg-white/10">
+            <Badge className="rounded-full border-0 bg-white text-emerald-900">
               Manager Workspace
             </Badge>
             <div>
               <h1 className="text-3xl font-bold tracking-tight">
                 Welcome back{profile ? `, ${fullName(profile)}` : ""}
               </h1>
-              <p className="mt-2 max-w-3xl text-sm text-slate-200">
-                Monitor your managed employees, pending approvals, scope ownership,
-                and daily operational activity from a single enterprise dashboard.
+              <p className="mt-2 max-w-3xl text-sm text-slate-600">
+                Review attendance, leave and approvals for your team.
               </p>
             </div>
           </div>
@@ -303,7 +302,7 @@ export default function ManagerHomePage() {
 
             <Button
               variant="outline"
-              className="border-white/20 bg-white/5 text-white hover:bg-white/10"
+              className="bg-white text-slate-900"
               onClick={() => void load()}
               disabled={fetching || loading}
             >

@@ -19,9 +19,9 @@ function cx(...c: Array<string | false | null | undefined>) {
 
 type Props = {
   entriesStats?: ApiResponse<TimeEntriesStatsResult> | null;
-  clockSummary?: ApiResponse<any> | null; // flexible backend
+  clockSummary?: ApiResponse<unknown> | null; // flexible backend
   runningTimer?: ApiResponse<TimerRecord | null> | null;
-  openClock?: ApiResponse<any> | Record<string, unknown> | null;
+  openClock?: ApiResponse<unknown> | Record<string, unknown> | null;
   loading?: boolean;
 };
 
@@ -44,7 +44,7 @@ function StatCard({
   return (
     <Card
       className={cx(
-        "relative overflow-hidden rounded-2xl border bg-white shadow-sm dark:bg-slate-950",
+        "portal-stat relative overflow-hidden rounded-2xl border bg-white shadow-sm dark:bg-slate-950",
         "border-slate-200 dark:border-slate-800",
         tone === "emerald" && "ring-1 ring-emerald-100 dark:ring-emerald-900/30",
         tone === "blue" && "ring-1 ring-sky-100 dark:ring-sky-900/30"
@@ -101,7 +101,7 @@ export function TimeOverviewStatsCards({
 
   const attendanceMinutes = clockSummaryMinutes(clockSummary);
 
-  const hasRunning = Boolean(running?.id && (running as any)?.isRunning !== false && !running?.stoppedAt);
+  const hasRunning = Boolean(running?.id && (!("isRunning" in running) || running.isRunning !== false) && !running?.stoppedAt);
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

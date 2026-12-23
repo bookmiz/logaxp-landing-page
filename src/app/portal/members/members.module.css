@@ -1,0 +1,69 @@
+.directory{max-width:1400px;margin:auto;color:#192c22}
+.hero,.actions,.tabs,.filters,.pager,.identity,.rowActions,.filters label{display:flex;align-items:center;gap:10px}
+.hero,.actions,.tabs,.filters,.pager,.rowActions{flex-wrap:wrap}
+.hero{background:#e2f6eb;justify-content:space-between;padding:clamp(22px,3vw,42px);border-radius:25px;gap:22px;margin-bottom:24px}
+.hero h1{font-size:clamp(32px,3.6vw,52px);letter-spacing:-.055em;line-height:1.1;font-weight:570;margin-bottom:10px}
+.hero em{font:italic 1.06em Georgia,serif}
+.hero p{color:#415c4f;overflow-wrap:anywhere}
+.surface{background:white;border-radius:22px;border:1px solid #e1eae4;overflow:hidden}
+.actions button,.pager button,.tabs button,.filters select,.pager select,.filters label{background:white;color:#213229;border:1px solid #dae5df;border-radius:14px;padding:10px 14px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:550;transition:background-color .16s;cursor:pointer}
+.actions button{border-radius:30px;padding:12px 17px}
+.actions .primary{background:#a3df28;border-color:transparent;color:#142509}
+.actions .destructive{background:#a52632;color:white}
+.actions button:hover,.tabs button:hover,.pager button:hover{filter:brightness(.955)}
+.actions button:disabled,.directory button:disabled{opacity:.48;cursor:default}
+.tabs,.filters,.pager{padding:18px 24px}
+.tabs,.pager{gap:8px}
+.tabs{border-bottom:1px solid #edf0ee}
+.tabs button{border-color:transparent;border-radius:22px}
+.tabs button[aria-pressed=true]{background:#effad8;color:#35520b}
+.tabs .refresh{margin-left:auto;padding:10px;border:1px solid #dfe7e2}
+.filters label{flex:1;max-width:430px;margin-right:auto;color:#63756b;cursor:text}
+.filters input{outline:0!important;min-width:0;flex:1;background:transparent;font-weight:400;color:#152d22}
+.filters label:focus-within{outline:2px solid #85af32}
+.table{width:100%;table-layout:fixed}
+.table th:first-child{width:32%}
+.table th:nth-child(2){width:14%}
+.table th:last-child{width:21%;text-align:right}
+.table th,.table td{padding-inline:15px;overflow-wrap:anywhere}
+.table td{border-bottom:1px solid #edf1ee}
+.identity span{width:34px;height:34px;display:grid;place-items:center;background:#e5edff;border-radius:50%;flex:none;font-weight:600;color:#344879}
+.table tr:nth-child(3n+2) .identity span{background:#f1e6ff;color:#614492}
+.table tr:nth-child(3n+3) .identity span{background:#fff0d6;color:#714909}
+.identity b,.identity small{display:block}
+.identity b{font-weight:550}
+.identity small{color:#607169;font-size:12px}
+.badge{display:inline-block;text-transform:capitalize;padding:4px 10px;background:#edf0f1;border-radius:20px;color:#445550;font-size:12px;font-weight:550}
+.badge[data-state=ACTIVE],.badge[data-state=ACCEPTED]{background:#e1f7e8;color:#16623b}
+.badge[data-state=PENDING],.badge[data-state=INVITED]{background:#fff1d5;color:#795012}
+.rowActions{justify-content:flex-end}
+.rowActions button{font-weight:550;color:#30603c;padding-block:7px}
+.rowActions button:hover{text-decoration:underline}
+.rowActions .danger,.form [role=alert]{color:#b42d43}
+.empty,.notice{text-align:center;padding:36px 16px;color:#53665a}
+.notice{background:#edf8d4;padding:16px;border-radius:14px;margin-bottom:16px}
+.empty button{text-decoration:underline}
+.pager{justify-content:flex-end;font-size:13px;color:#516359}
+.pager span:first-child{margin-right:auto}
+.pager button,.pager select{padding:8px}
+.form{display:grid;gap:16px;margin-top:20px;font-size:14px}
+.form label{display:grid;gap:6px;min-width:0}
+.form input:not([type=checkbox]){width:100%;border:1px solid #cfd9d2;padding:11px;border-radius:12px;font-size:16px}
+.form fieldset{display:grid;gap:6px;max-height:180px;overflow:auto}
+.form fieldset label{display:flex;gap:10px;align-items:center;padding:3px}
+.form input{accent-color:#527519}
+.form .actions{justify-content:flex-end}
+@media(max-width:1050px){
+.table,.table tbody,.table tr,.table td{display:block;width:100%}
+.table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.table tr{border-top:1px solid #e5ebe7;padding:14px 20px}
+.table tr td{border:none;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.table td[data-label]:before{content:attr(data-label);color:#60756b}
+.table td:last-child:has(.rowActions:empty){display:none}
+.filters label{min-width:100%;max-width:none}
+.tabs,.filters,.pager{padding:14px}
+.tabs button{padding:8px 10px}
+.filters select{flex:1;min-width:0}
+.hero,.surface{border-radius:18px}
+.pager span:first-child{width:100%}
+}

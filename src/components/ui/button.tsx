@@ -65,7 +65,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <Comp
-        ref={ref as any}
+        data-ui-button={variant ?? "default"}
+        data-ui-size={size ?? "md"}
+        ref={ref}
         className={cn(
           buttonVariants({ variant, size, fullWidth }),
           className,
@@ -74,7 +76,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         // ✅ only real buttons get disabled attribute
         {...(!asChild ? { disabled: isDisabled } : { "aria-disabled": isDisabled })}
-        onClick={(e: any) => {
+        onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
           if (asChild && isDisabled) {
             e.preventDefault?.();
             e.stopPropagation?.();

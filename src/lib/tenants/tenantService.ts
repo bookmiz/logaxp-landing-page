@@ -101,9 +101,16 @@ export const tenantService = {
 
   // ---- Invitations ----
   async inviteMember(tenantId: string, input: InviteMemberInput) {
+    const { roles, ...rest } = input.payload ?? {};
+    const payload = {
+      ...rest,
+      ...(Array.isArray(roles) && !rest.roleKeys ? { roleKeys: roles } : {}),
+      ...(input.title ? { title: input.title } : {}),
+      ...(input.roleIds?.length ? { roleIds: input.roleIds } : {}),
+    };
     const res = await api.post<{ invitationId: string; inviteToken?: string }>(
       `/tenants/${tenantId}/invitations`,
-      input
+      { email: input.email, payload }
     );
     return res.data;
   },
@@ -176,7 +183,9 @@ export const tenantService = {
             return fd;
           })();
 
-    const res = await api.post<UploadTenantMembersResult>(`/tenants/${tenantId}/members/upload`, formData);
+    const res = await api.post<UploadTenantMembersResult>(`/tenants/${tenantId}/members/upload`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
     return res.data;
   },
 
