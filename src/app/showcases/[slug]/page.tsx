@@ -8,9 +8,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
   Globe,
-  Hash,
   Image as ImageIcon,
   Link2,
   Loader2,
@@ -292,7 +290,7 @@ function HeroMedia({ project }: { project: ShowcaseProject }) {
         <video
           src={media.video}
           className="aspect-[16/9] w-full object-cover"
-          autoPlay
+          preload="metadata"
           loop
           muted
           playsInline
@@ -309,7 +307,7 @@ function HeroMedia({ project }: { project: ShowcaseProject }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={media.image}
-          alt={project.title}
+          alt={project.slug==="gatherplux"?"GatherPlux":project.title}
           className="aspect-[16/9] w-full object-cover"
           onError={() => setImageFailed(true)}
         />
@@ -376,7 +374,7 @@ function MediaGallery({ project }: { project: ShowcaseProject }) {
                   {item.title || item.alt || item.type}
                 </div>
                 <div className="text-sm text-slate-500">
-                  {item.alt || src || "No additional description"}
+                  {item.title && item.alt}
                 </div>
               </div>
             </div>
@@ -396,26 +394,18 @@ export default function ShowcaseDetailPage() {
 
   const relatedQ = usePublicShowcases({ page: 1, pageSize: 6 });
 
-  const categories = React.useMemo(
-    () => (project?.categories ?? []).map((c) => c.category?.title).filter(Boolean) as string[],
-    [project]
-  );
-  const tags = React.useMemo(
-    () => (project?.tags ?? []).map((t) => t.tag?.title).filter(Boolean) as string[],
-    [project]
-  );
   const links = React.useMemo(() => (project ? getLinkEntries(project) : []), [project]);
   const blocks = React.useMemo(() => (project ? getContentBlocks(project) : []), [project]);
 
   const related = React.useMemo(() => {
     const items = relatedQ.data?.items ?? [];
-    return items.filter((item) => item.slug !== project?.slug).slice(0, 3);
+    return items.filter((item) => item.slug !== project?.slug && !item.categories?.some(row => row.category?.slug === "articles")).slice(0, 3);
   }, [relatedQ.data, project?.slug]);
 
   return (
     <main className={c.showcaseDetail}>
       <div className="mx-auto max-w-7xl space-y-12">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border border-black/10 bg-white/80 px-4 py-3 backdrop-blur">
+        <div className="flex items-center">
           <Link
             href="/showcases"
             className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/80 px-4 py-2 text-sm font-medium text-slate-700 backdrop-blur transition hover:bg-white"
@@ -443,7 +433,7 @@ export default function ShowcaseDetailPage() {
           </div>
         ) : (
           <>
-            <section className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+            <section className="grid items-center gap-8 xl:grid-cols-[1.15fr_0.85fr]">
               <HeroMedia project={project} />
 
               <div className="flex flex-col justify-between rounded-[2rem] border border-black/10 bg-white/75 p-6 backdrop-blur-xl md:p-8">
@@ -461,57 +451,11 @@ export default function ShowcaseDetailPage() {
                     {project.shortDescription || project.description || ""}
                   </p>
 
-                  {categories.length ? (
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {categories.map((category) => (
-                        <span
-                          key={category}
-                          className="rounded-full border border-black/10 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700"
-                        >
-                          {category}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {tags.length ? (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-2 rounded-full border border-lime-300 bg-lime-50 px-3 py-1.5 text-xs font-semibold text-lime-800"
-                        >
-                          <Hash className="h-3.5 w-3.5" />
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
+                  {project.publishedAt && <div className="mt-6 flex items-center gap-2 text-sm text-slate-600">
+                    <CalendarDays size={16}/>{formatDateTime(project.publishedAt)}
+                  </div>}
                 </div>
-
-                <div className="mt-8 space-y-5">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-black/10 bg-white/80 p-4">
-                      <div className="text-xs uppercase tracking-wide text-slate-500">
-                        Published
-                      </div>
-                      <div className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-slate-900">
-                        <CalendarDays className="h-4 w-4" />
-                        {formatDateTime(project.publishedAt)}
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-black/10 bg-white/80 p-4">
-                      <div className="text-xs uppercase tracking-wide text-slate-500">
-                        Featured
-                      </div>
-                      <div className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-slate-900">
-                        <CheckCircle2 className="h-4 w-4" />
-                        {project.featured ? "Highlighted showcase" : "Standard showcase"}
-                      </div>
-                    </div>
-                  </div>
-
+                <div className="mt-8">
                   {links.length ? (
                     <div className="flex flex-wrap gap-3">
                       {links.map((link) => (
@@ -564,7 +508,7 @@ export default function ShowcaseDetailPage() {
                     More showcases
                   </h2>
                   <p className="mt-2 text-slate-600">
-                    Explore other products and platforms from the same ecosystem.
+                    Explore more LogaXP products.
                   </p>
                 </div>
 

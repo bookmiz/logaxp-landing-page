@@ -13,7 +13,7 @@ import type { ShowcaseProjectListItem } from "@/logaxp/lib/showcase/showcase.typ
 function getListCategories(project: ShowcaseProjectListItem) {
   return (project.categories ?? [])
     .map((c) => ({
-      title: c.category?.title ?? "",
+      title: c.category?.title === "LifeStle" ? "Lifestyle" : c.category?.title ?? "",
       slug: c.category?.slug ?? "",
     }))
     .filter((c) => c.title || c.slug);
@@ -62,10 +62,10 @@ export default function ShowcasesPage() {
           onClick={()=>setSelectedCategory(cat.slug)}>{cat.title}</button>)}
       </div>
       <div className={c.grid}>{filtered.map((project,i)=>
-        <Link className={c.card} key={project.id} href={"/showcases/"+project.slug}>
-          <div className={c.cover}><Cover src={project.heroUrl} fallback={["/images/journal-bloom.webp","/images/journal-portal.webp","/images/journal-ribbon.webp"][i%3]}/></div>
-          <h3>{project.title}<ArrowUpRight size={20}/></h3>
-          {project.shortDescription && <p>{project.shortDescription}</p>}
+        <Link className={c.card} key={project.id} href={(getListCategories(project).some(cat=>cat.slug==="articles")?"/blog/":"/showcases/")+project.slug}>
+          <div className={c.cover}><Cover src={project.slug==="gatherplux"?"/images/gatherplux-music.jpg":project.heroUrl} fallback={["/images/journal-bloom.webp","/images/journal-portal.webp","/images/journal-ribbon.webp"][i%3]}/></div>
+          <h3>{project.slug==="gatherplux"?"GatherPlux":project.title}<ArrowUpRight size={20}/></h3>
+          {project.shortDescription && <p className="line-clamp-3">{project.shortDescription}</p>}
         </Link>
       )}</div>
       {!filtered.length && <button onClick={()=>setSelectedCategory("all")}>Show all projects</button>}
