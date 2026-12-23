@@ -6,14 +6,12 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/logaxp/components/ui/card";
 import { Button } from "@/logaxp/components/ui/button";
 import { Badge } from "@/logaxp/components/ui/badge";
-import { EmptyState } from "@/logaxp/components/ui/empty-state";
-import { Skeleton } from "@/logaxp/components/ui/skeleton";
-import { Loader2, AlertCircle, Calendar } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 
 import { ScheduleTabs } from "./ScheduleTabs";
 
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
-import { hasAnyCapability } from "@/logaxp/lib/auth/portalAuthz";
+import { isWorkspaceSiteAdmin, hasAnyCapability } from "@/logaxp/lib/auth/portalAuthz";
 
 import { cn } from "@/logaxp/lib/cn";
 
@@ -49,6 +47,7 @@ export function ScheduleShell({
   // ────────────────────────────────────────
   // Guard logic (moved inline — no external hook needed)
   // ────────────────────────────────────────
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const membership = useAuthStore((s) => s.membership);
 
@@ -65,7 +64,7 @@ export function ScheduleShell({
       };
     }
 
-    const hasAccess = hasAnyCapability(membership, requiredAnyCapabilities);
+    const hasAccess = siteAccess || hasAnyCapability(membership, requiredAnyCapabilities);
     if (!hasAccess) {
       return {
         state: "blocked",
@@ -75,10 +74,10 @@ export function ScheduleShell({
     }
 
     return { state: "allowed", allowed: true };
-  }, [isHydrated, membership, requiredAnyCapabilities]);
+  }, [siteAccess, isHydrated, membership, requiredAnyCapabilities]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 pb-16">
+    <div className={cn("min-h-screen bg-gradient-to-b from-background to-muted/30 pb-16", className)}>
       <div className="w-full">
         {/* ─── Hero Header ───────────────────────────────────────────────────── */}
         <div className="portal-module-heading">

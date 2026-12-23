@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,7 +27,7 @@ import {
 } from "lucide-react";
 import { PORTAL_NAV_CONFIG, type PortalNavConfig, type PortalChildNavConfig, type PortalNavIconKey } from "@/logaxp/config/portal";
 import { useAuth } from "@/logaxp/hooks/useAuth";
-import { getMembershipLabel, hasAnyCapability, hasAnyRole } from "@/logaxp/lib/auth/portalAuthz";
+import { isWorkspaceSiteAdmin, getMembershipLabel, hasAnyCapability, hasAnyRole } from "@/logaxp/lib/auth/portalAuthz";
 import type { AuthMembership } from "@/logaxp/lib/auth/auth.types";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
 
@@ -151,6 +152,8 @@ function isActivePath(pathname: string, path: string) {
 
 function canSeeNavItem(item: PortalNavConfig | PortalChildNavConfig, membership: AuthMembership | null) {
   if (!membership) return false;
+  if (item.path === "/portal/employees/new" && !membership.isOwner && !membership.permissions.some(p => p === "employee.create" || p === "employee.write")) return false;
+  if (item.path === "/portal/members" && !membership.permissions.includes("tenant.members.read")) return false;
   if (item.ownerOnly && !membership.isOwner) return false;
   if (!hasAnyRole(membership, item.requiredAnyRoles)) return false;
   return hasAnyCapability(membership, item.requiredAnyCapabilities);
@@ -206,7 +209,7 @@ function TopNavButton({
       className={cx(
         "portal-nav-parent group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bd80f]/35",
-        active ? "is-active" : "text-white/72 hover:bg-white/[0.06] hover:text-white"
+        active ? "is-active" : "hover:bg-lime-50"
       )}
       aria-label={collapsed ? item.name : undefined}
       aria-expanded={hasChildren && !collapsed ? open : undefined}
@@ -215,7 +218,7 @@ function TopNavButton({
       <span
         className={cx(
           "portal-nav-icon grid h-5 w-5 shrink-0 place-items-center",
-          active ? "text-[#25422f]" : "text-[#a2b8ad]"
+          active ? "text-[#25422f]" : "text-[#53715e]"
         )}
       >
         {iconFor(item.iconKey)}
@@ -250,10 +253,10 @@ function ChildNavButton({
       onClick={onClick}
       className={cx(
         "portal-nav-child group ml-[22px] flex w-[calc(100%-22px)] items-center gap-3 rounded-md px-3 py-2 text-left transition",
-        active ? "is-active" : "text-[#a8bcb0] hover:bg-white/[0.06] hover:text-white"
+        active ? "is-active" : "hover:bg-lime-50"
       )}
     >
-      <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-[#9bd80f]" : "bg-white/24 group-hover:bg-[#9bd80f]")} />
+      <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-[#9bd80f]" : "bg-slate-300 group-hover:bg-[#9bd80f]")} />
       <span className="min-w-0 flex-1 truncate text-[12px] font-normal">{child.name}</span>
       {child.iconKey ? <span className="opacity-55">{iconFor(child.iconKey, "h-3.5 w-3.5")}</span> : null}
     </button>
@@ -281,7 +284,18 @@ export default function Navbar({
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const isMobileDrawer = mobileOpen !== undefined;
 
-  const items = useMemo(() => buildVisibleNav(membership), [membership]);
+  // Mirror the API PermissionGuard only for navigation in an active workspace.
+  // Never add grants to the actual membership or expose staff provisioning.
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
+  const navigationMembership = useMemo(() => {
+    if (!siteAccess || !membership) return membership;
+    return {...membership, capabilities: [...membership.capabilities,
+      "portal.dashboard", "portal.people", "portal.org_structure", "portal.onboarding",
+      "portal.time", "portal.leave", "portal.schedule", "portal.payroll",
+      "portal.work", "portal.manager", "portal.manager.team", "portal.manager.leave",
+      "portal.manager.timesheets", "portal.manager.attendance"]};
+  }, [membership, siteAccess]);
+  const items = useMemo(() => buildVisibleNav(navigationMembership), [navigationMembership]);
 
   useEffect(() => {
     const next = findActiveLabel(pathname, items);
@@ -310,7 +324,8 @@ export default function Navbar({
     setOpenGroups((current) =>
       current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name]
     );
-    go(item.path, item.name);
+    const destination = canSeeNavItem(item, navigationMembership) ? item : item.children[0];
+    if (destination) go(destination.path, destination.name);
   };
 
   const logout = () => {
@@ -328,20 +343,19 @@ export default function Navbar({
       .join("")
       .toUpperCase()
       .slice(0, 2) || "LX";
+  const tenantName = useAuthStore(state => state.tenant?.name);
   const memberLabel = getMembershipLabel(membership);
 
   const SidebarContent = (
     <SidebarShell collapsed={collapsed}>
       <div className={cx("portal-sidebar-brand", collapsed && "is-collapsed")}>
         <div className={cx("flex items-center gap-2", collapsed && "flex-col")}>
-          <div className="portal-brand-avatar">
-            <span className="text-base font-semibold">L</span>
-          </div>
+          <div className="portal-brand-avatar"><Image src="/logo-light.png" width={147} height={30} alt="LogaXP" unoptimized /></div>
 
           {!collapsed && (
             <div className="min-w-0">
-              <div className="truncate text-lg font-black leading-tight text-white">LogaXP</div>
-              <div className="truncate text-[11px] font-medium leading-tight text-white/55">{memberLabel}</div>
+              <div title={tenantName} className="truncate text-sm font-semibold leading-tight text-slate-900">{tenantName}</div>
+              <div className="truncate text-[11px] font-medium leading-tight text-slate-500">HR workspace</div>
             </div>
           )}
 
@@ -350,7 +364,7 @@ export default function Navbar({
               type="button"
               onClick={onToggleCollapse}
               className={cx(
-                "ml-auto grid h-7 w-7 place-items-center rounded-md text-white/70 transition hover:bg-white/[0.08] hover:text-white",
+                "ml-auto grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-lime-100",
                 collapsed && "ml-0"
               )}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -361,7 +375,7 @@ export default function Navbar({
           ) : null}
         </div>
 
-        <div className="mt-4 h-px w-full bg-white/10" />
+        <div className="mt-4 h-px w-full bg-slate-100" />
       </div>
 
       <div className="portal-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -416,15 +430,15 @@ export default function Navbar({
 
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-bold text-white">{displayName}</div>
-              <div className="truncate text-[11px] text-white/55">{memberLabel}</div>
+              <div className="truncate text-sm font-bold text-slate-900">{displayName}</div>
+              <div className="truncate text-[11px] text-slate-500">{memberLabel}</div>
             </div>
           )}
 
           <button
             type="button"
             onClick={logout}
-            className="grid h-8 w-8 place-items-center rounded-md text-white/70 hover:bg-white/10"
+            className="grid h-8 w-8 place-items-center rounded-md text-slate-600 hover:bg-lime-100"
             aria-label="Logout"
             title="Logout"
           >

@@ -1,4 +1,5 @@
 "use client";
+import WorkspaceSwitcher from "../auth/WorkspaceSwitcher";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,7 +18,7 @@ export default function SiteAdminHeader({ onOpenSidebar }: { onOpenSidebar?: () 
   <button id="admin-navigation-trigger" className="admin-mobile-toggle" aria-label="Open navigation" onClick={onOpenSidebar}><Menu size={20} /></button>
   <div className="admin-breadcrumb"><span>Administration</span><ChevronRight size={14} /><strong>{page?.name || "Details"}</strong></div>
   <div className="admin-topbar-actions">
-   {process.env.NODE_ENV === "development" && <span className="admin-preview-tag">Local preview</span>}
+   <WorkspaceSwitcher/>
    <button id="admin-page-finder-trigger" className="admin-search-trigger" onClick={() => setOpen(true)} aria-label="Find an admin page"><Search size={16} /><span>Find a page</span></button>
    <Link href="/site-admin/security" className="admin-profile" title={`Account security for ${email}`}><span className="admin-avatar">{email.charAt(0).toUpperCase()}</span><span className="admin-profile-copy"><strong>{email}</strong><small>Site administrator</small></span></Link>
   </div>

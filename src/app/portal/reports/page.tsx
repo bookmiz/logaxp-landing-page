@@ -2,8 +2,11 @@
 import Link from "next/link";
 import { ArrowUpRight, Clock3, CalendarDays, ClipboardList, Users, ChartNoAxesCombined, FileText } from "lucide-react";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
+import { isWorkspaceSiteAdmin } from "@/logaxp/lib/auth/portalAuthz";
 export default function ReportsPage() {
   const membership = useAuthStore((s) => s.membership);
+  const tenant = useAuthStore(s => s.tenant);
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
   const reports = [
     {
       title: "Time entries",
@@ -35,7 +38,25 @@ export default function ReportsPage() {
       href: "/portal/manager",
       permission: "manager.summary.read",
     },
-  ].filter((report) => membership?.permissions.includes(report.permission));
+  ].filter((report) => siteAccess || membership?.permissions.includes(report.permission));
   const icons: Record<string, typeof FileText> = { "Time entries": Clock3, "Attendance": CalendarDays, "Timesheets": ClipboardList, "Employee directory": Users, "Manager reports": ChartNoAxesCombined };
-  return <div><div className="portal-page-heading"><div><div className="portal-kicker">Workspace insights</div><h1>Reports</h1><p className="mt-2 text-sm text-slate-500">Find the records you need. Choose a report to review, filter and export.</p></div><span className="text-xs text-slate-500">{reports.length} available reports</span></div><div className="portal-report-list">{reports.map((report)=>{const Icon=icons[report.title] || FileText;return <Link key={report.href} href={report.href} className="portal-report-row"><span className="portal-report-icon"><Icon size={18}/></span><div><h2>{report.title}</h2><p>{report.description}</p></div><ArrowUpRight size={17} className="portal-report-arrow"/></Link>;})}</div>{!reports.length&&<p className="mt-5 text-sm text-slate-500">No reports are available for your current role.</p>}</div>;
+  return <section className="workspace-reports">
+    <div className="report-intro">
+      <p>{tenant?.name}</p>
+      <h1>Workspace <em>reports</em></h1>
+      <span>Review your team’s records and export the details you need.</span>
+    </div>
+    <div className="portal-report-list">
+      {reports.map(report => {
+        const Icon = icons[report.title] || FileText;
+        return <Link key={report.href} href={report.href} className="portal-report-row">
+          <span className="portal-report-icon"><Icon size={23}/></span>
+          <ArrowUpRight size={19} className="portal-report-arrow"/>
+          <h2>{report.title}</h2>
+          <p>{report.description}</p>
+        </Link>;
+      })}
+    </div>
+    {!reports.length && <p className="mt-5 text-sm text-slate-600">Your workspace role has no reports assigned. Ask your HR administrator for access.</p>}
+  </section>;
 }

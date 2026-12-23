@@ -2,6 +2,16 @@
 // src/logaxp/lib/auth/portalAuthz.ts
 import type { AuthMembership } from "@/logaxp/lib/auth/auth.types";
 
+export function isWorkspaceSiteAdmin(session: {
+  user: {id:string; isSiteAdmin?:boolean} | null;
+  tenant: {id:string} | null;
+  membership: AuthMembership | null;
+}) {
+  const {user,tenant,membership} = session;
+  return user?.isSiteAdmin === true && membership?.status === "ACTIVE"
+    && membership.userId === user.id && membership.tenantId === tenant?.id;
+}
+
 export function getRoleKeys(m: AuthMembership | null | undefined): string[] {
   return Array.isArray(m?.roleKeys) ? m.roleKeys : [];
 }
@@ -36,6 +46,7 @@ export function getCapabilities(m: AuthMembership | null | undefined): string[] 
   const perms = getPermissions(m);
 
   const set = new Set<string>(baseCaps);
+  if (perms.includes("tenant.members.read")) set.add("portal.members");
 
   // -----------------------------
   // Derive missing capabilities from permissions

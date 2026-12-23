@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
-import { hasAnyCapability } from "@/logaxp/lib/auth/portalAuthz";
+import { isWorkspaceSiteAdmin, hasAnyCapability } from "@/logaxp/lib/auth/portalAuthz";
 
 export type TimeGuardResult =
   | { state: "loading"; allowed: false; reason?: string }
@@ -15,6 +15,7 @@ export function useTimeGuard(
   requiredAnyCapabilities: readonly string[] = DEFAULT_CAPS
 ): TimeGuardResult {
   // ✅ NO object selector → no getSnapshot caching warning
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const membership = useAuthStore((s) => s.membership);
 
@@ -32,7 +33,7 @@ export function useTimeGuard(
       };
     }
 
-    const ok = hasAnyCapability(membership, caps);
+    const ok = siteAccess || hasAnyCapability(membership, caps);
     if (!ok) {
       return {
         state: "blocked",
@@ -42,5 +43,5 @@ export function useTimeGuard(
     }
 
     return { state: "allowed", allowed: true };
-  }, [isHydrated, membership, caps]);
+  }, [siteAccess, isHydrated, membership, caps]);
 }

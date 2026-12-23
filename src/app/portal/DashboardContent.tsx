@@ -1,10 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { ArrowUpRight, RefreshCw, Users, UserCheck, Clock3, CalendarDays, FolderKanban } from "lucide-react";
 import { api } from "@/logaxp/lib/api/apiClient";
 import { unwrapApi } from "@/logaxp/lib/api/unwrap";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
+import { projectManagementService } from "@/logaxp/lib/project-management/projectManagementService";
+import { normalizeList } from "@/logaxp/components/projects/project.ui";
+import type { Project } from "@/logaxp/lib/project-management/projectManagement.types";
+import { hasAnyCapability, isWorkspaceSiteAdmin } from "@/logaxp/lib/auth/portalAuthz";
+import s from "./overview.module.css";
+
 type Overview = {
   scope: "workspace" | "personal";
   asOf: string;
@@ -30,6 +36,7 @@ const day = (value: string) =>
 export default function MainContent() {
   const tenant = useAuthStore((s) => s.tenant);
   const membership = useAuthStore((s) => s.membership);
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
   const query = useQuery({
     queryKey: ["dashboard", tenant?.id, membership?.id],
     enabled: Boolean(tenant && membership),
@@ -42,140 +49,96 @@ export default function MainContent() {
     },
     refetchInterval: 60000,
   });
+  const canReadProjects = siteAccess || Boolean(membership?.permissions.includes("project.read"));
+  const projects = useQuery({
+    queryKey: ["projects", "overview", tenant?.id, membership?.id],
+    enabled: Boolean(tenant && canReadProjects),
+    queryFn: async () => normalizeList<Project>(
+      await projectManagementService.projects.list({ page: 1, pageSize: 5 })
+    ).items,
+    refetchInterval: 60000,
+  });
   const data = query.data;
+  const personal = data?.scope === "personal";
+  const can = (...keys: string[]) => siteAccess || hasAnyCapability(membership, keys);
+  const leave = personal ? "/portal/leave/me" : "/portal/leave";
+  const busy = query.isFetching || projects.isFetching;
+  const shortcuts = [
+    { text: "Employees", url: "/portal/employees", allowed: !personal && (siteAccess || membership?.permissions.includes("employee.read")) },
+    { text: "Time", url: "/portal/time-attendance", allowed: can("portal.time") },
+    { text: personal ? "My leave" : "Leave", url: leave, allowed: can("portal.leave") },
+    { text: "Projects", url: "/portal/projects", allowed: canReadProjects },
+    { text: "Add employee", url: "/portal/employees/new", allowed: membership?.permissions.includes("employee.write") },
+    { text: "Staff access", url: "/portal/members", allowed: membership?.permissions.includes("tenant.members.read") },
+  ].filter(item => item.allowed);
   return (
-    <div className="space-y-6 p-4 sm:p-6 lg:p-8 text-slate-900 dark:text-white">
-      <div className="portal-page-heading">
+    <div className={s.dashboard}>
+      <div className={s.heading}>
         <div>
-          <div className="portal-kicker">Workspace overview</div><h1 className="text-2xl font-bold">
-            {tenant?.name ?? "Workspace"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {data?.scope === "personal"
-              ? "Your employee record and time off."
-              : "Current employee and attendance records."}
-          </p>
-          {data && (
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Updated {new Date(data.asOf).toLocaleTimeString()}
-            </p>
-          )}
+          <p className={s.kicker}>{personal ? "My overview" : "Workspace overview"}</p>
+          <h1>{tenant?.name}</h1>
         </div>
-        <button
-          onClick={() => void query.refetch()}
-          disabled={query.isFetching}
-          className="rounded-xl border p-2 disabled:opacity-50"
-          aria-label="Refresh dashboard"
-        >
-          <RefreshCw
-            className={`h-5 w-5 ${query.isFetching ? "animate-spin" : ""}`}
-          />
+        <button aria-label="Refresh dashboard" disabled={busy} onClick={() => {
+          void query.refetch();
+          if (canReadProjects) void projects.refetch();
+        }}>
+          <RefreshCw size={16} className={busy ? "animate-spin" : ""}/>
+          {data ? "Updated " + new Date(data.asOf).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "Refresh"}
         </button>
       </div>
-      {query.isError && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800"
-        >
-          Unable to refresh the dashboard.{" "}
-          {data
-            ? "Previously loaded figures are shown."
-            : "Try again using Refresh dashboard."}
+      {query.isError && <p role="alert">Overview unavailable. {data ? "Showing the last successful update." : "Try refreshing."}</p>}
+      {query.isPending && <p role="status">Loading your overview…</p>}
+      {data && <>
+        <div className={s.metrics}>
+          {[
+            {name: personal ? "My records" : "Employees", amount:data.employees, Icon:Users},
+            {name: personal ? "Active records" : "Active employees", amount:data.activeEmployees, Icon:UserCheck},
+            {name:"Clocked in", amount:data.clockedIn, Icon:Clock3},
+            {name:"Pending leave", amount:data.pendingLeave, Icon:CalendarDays},
+          ].map(({name,amount,Icon}) => (
+            <section key={name}>
+              <h2><Icon size={18}/>{name}</h2>
+              <strong>{amount.toLocaleString()}</strong>
+            </section>
+          ))}
         </div>
-      )}
-      {query.isPending && <p role="status">Loading workspace metrics…</p>}
-      {data && (
-        <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {[
-              {
-                title:
-                  data.scope === "personal"
-                    ? "Linked employee records"
-                    : "Employees",
-                value: data.employees,
-              },
-              { title: "Active employees", value: data.activeEmployees },
-              { title: "Currently clocked in", value: data.clockedIn },
-              { title: "Pending leave", value: data.pendingLeave },
-            ].map(({ title, value }) => (
-              <section
-                key={title}
-                className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
-              >
-                <h2 className="text-sm text-slate-500 dark:text-slate-400">
-                  {title}
-                </h2>
-                <p className="mt-3 text-[28px] font-semibold tabular-nums">
-                  {value.toLocaleString()}
-                </p>
-              </section>
-            ))}
+        {!!shortcuts.length && <nav className={s.links} aria-label="Workspace shortcuts">
+          {shortcuts.map(item => <Link key={item.url} href={item.url}>{item.text}<ArrowUpRight size={15}/></Link>)}
+        </nav>}
+        <div className={s.grid}>
+          <section className={s.panel}>
+            <h2>{personal ? "My status" : "Employee status"}</h2>
+            {!data.distribution.length && <p>No employee records yet.</p>}
+            {data.distribution.map(row => <div key={row.status} className={s.bar}>
+              <div><span>{label(row.status)}</span><b>{row.count.toLocaleString()}</b></div>
+              <progress aria-label={label(row.status)} max={data.employees || 1} value={row.count}/>
+            </div>)}
+          </section>
+          <section className={s.panel}>
+            <h2>{personal ? "My leave requests" : "Recent leave requests"}</h2>
+            {!data.recentLeave.length && <p>No leave requests yet.</p>}
+            {data.recentLeave.map(row => <div className={s.row} key={row.id}>
+              <div><b>{row.employee.firstName} {row.employee.lastName}</b>
+                <p>{day(row.startDate)} – {day(row.endDate)}</p>
+              </div>
+              <span data-status={row.status}>{label(row.status)}</span>
+            </div>)}
+          </section>
+        </div>
+      </>}
+      {canReadProjects && <section className={s.panel}>
+        <h2>Projects <Link href="/portal/projects">View all <ArrowUpRight size={14}/></Link></h2>
+        {projects.isPending && <p role="status">Loading projects…</p>}
+        {projects.isError && <p role="alert">Couldn’t refresh projects. {projects.data && "Showing the last successful update."}</p>}
+        {!projects.isError && projects.data?.length === 0 && <p>No projects yet.</p>}
+        {projects.data?.map(project => <Link className={s.row} key={project.id} href={"/portal/projects/" + encodeURIComponent(project.id)}>
+          <FolderKanban size={19}/><div><b>{project.name || project.key || "Untitled project"}</b>
+            {project.targetDate && <p>Target {day(project.targetDate)}</p>}
           </div>
-          <div className="grid gap-5 lg:grid-cols-3">
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white p-4 dark:bg-slate-900">
-              <h2 className="font-semibold">Employee status</h2>
-              {!data.distribution.length && (
-                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                  No employee records to show.
-                </p>
-              )}
-              {data.distribution.map((row) => (
-                <div key={row.status} className="mt-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="capitalize">{label(row.status)}</span>
-                    <span>{row.count}</span>
-                  </div>
-                  <div className="mt-2 h-2 rounded bg-slate-100">
-                    <div
-                      className="h-2 rounded bg-lime-500"
-                      style={{
-                        width: `${data.employees ? (row.count / data.employees) * 100 : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </section>
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white p-4 dark:bg-slate-900 lg:col-span-2">
-              <h2 className="font-semibold">Recent leave requests</h2>
-              {!data.recentLeave.length && (
-                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                  No leave requests yet.
-                </p>
-              )}
-              <ul className="divide-y">
-                {data.recentLeave.map((row) => (
-                  <li
-                    key={row.id}
-                    className="flex flex-wrap justify-between gap-2 py-3 text-sm"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {row.employee.firstName} {row.employee.lastName}
-                      </p>
-                      <p className="text-slate-500 dark:text-slate-400">
-                        {day(row.startDate)} – {day(row.endDate)}
-                      </p>
-                    </div>
-                    <span className="capitalize">{label(row.status)}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={
-                  data.scope === "personal"
-                    ? "/portal/leave/me"
-                    : "/portal/leave"
-                }
-                className="mt-4 inline-block text-sm font-semibold underline"
-              >
-                View leave requests
-              </Link>
-            </section>
-          </div>
-        </>
-      )}
+          {project.status && <span data-status={project.status}>{label(project.status)}</span>}
+          <ArrowUpRight size={16}/>
+        </Link>)}
+      </section>}
     </div>
   );
 }

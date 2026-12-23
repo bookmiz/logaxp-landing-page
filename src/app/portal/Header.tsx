@@ -1,4 +1,5 @@
 "use client";
+import WorkspaceSwitcher from "@/logaxp/components/auth/WorkspaceSwitcher";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,6 +70,7 @@ export default function Header({
           <p className="truncate text-sm font-semibold">{title}</p>
           <p className="truncate text-xs text-slate-500">{tenant?.name}</p>
         </div>
+        <WorkspaceSwitcher/>
         {canRead && (
           <button
             type="button"

@@ -1,6 +1,7 @@
 // src/components/onboarding/onboarding.access.ts
 "use client";
 
+import { isWorkspaceSiteAdmin } from "@/logaxp/lib/auth/portalAuthz";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
 
 export type OnboardingAction =
@@ -58,19 +59,17 @@ function getPerms(membership: Membership | null): string[] {
 }
 
 export function useOnboardingAccess() {
-  const snap = useAuthStore((s) => {
-    const membership = (s.membership ?? null) as Membership | null;
-
-    return {
-      membership,
-      isOwner: Boolean(membership?.isOwner),
-      roleKeys: getRoleKeys(membership),
-      perms: getPerms(membership),
-    } satisfies Snapshot;
-  });
+  const siteAccess = useAuthStore(isWorkspaceSiteAdmin);
+  const membership = useAuthStore(s => s.membership);
+  const snap: Snapshot = {
+    membership,
+    isOwner: Boolean(membership?.isOwner),
+    roleKeys: getRoleKeys(membership),
+    perms: getPerms(membership),
+  };
 
   const can = (action: OnboardingAction) => {
-    if (snap.isOwner) return true;
+    if (snap.isOwner || (siteAccess && action.endsWith(".read"))) return true;
     return snap.perms.includes(action);
   };
 

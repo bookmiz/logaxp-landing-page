@@ -20,6 +20,14 @@ function isTenantSelectionResponse(value: unknown): value is {
 }
 
 export default function AuthSessionProvider({ children }: { children: React.ReactNode }) {
+  React.useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === "logaxp:workspace-change") window.location.reload();
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
   const didRun = React.useRef(false);
 
   React.useEffect(() => {

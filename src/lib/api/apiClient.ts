@@ -26,6 +26,8 @@ function applyAccessToken(config: InternalAxiosRequestConfig, accessToken: strin
 }
 
 api.interceptors.request.use((config) => {
+  // Workspace discovery must never inherit the currently selected tenant.
+  if (config.url === "/auth/login") return config;
   const store = useAuthStore.getState();
   const accessToken = store.accessToken || tokenStorage.getAccessToken();
   const tenantId = store.tenant?.id;

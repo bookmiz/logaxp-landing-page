@@ -12,6 +12,17 @@ import s from "../app/home.module.css";
 import h from "./MarketingHeader.module.css";
 import c from "../app/public.module.css";
 
+import { useAuthStore } from "../stores/useAuthStore";
+
+function AccountLink({className, arrow=false}:{className?:string;arrow?:boolean}) {
+  const {isHydrated,accessToken,user,tenant,membership}=useAuthStore();
+  const signedIn=isHydrated && accessToken && user;
+  const href=!signedIn ? "/admin/login" : tenant && membership ? "/portal" : user.isSiteAdmin ? "/site-admin" : "/auth/no-workspace";
+  return <Link className={className} prefetch={false} href={href} title={signedIn ? tenant?.name || user.email : undefined}>
+    {!isHydrated ? "Account" : !signedIn ? "Sign in" : href==="/site-admin" ? "Site admin" : "Workspace"}{arrow && <ArrowUpRight size={18}/>}
+  </Link>;
+}
+
 const nav=[["Products","/products"],["Services","/services"],["HR Suite","/hr"],["About us","/about"],["Blog","/blog"]];
 const logo=<Link href="/" aria-label="LogaXP home"><Image priority src="/logo-light.png" alt="LogaXP" width={147} height={30}/></Link>;
 
@@ -76,7 +87,7 @@ function Header(){
         </div>
         {nav.map(([label,url]) => <Link key={url} href={url}
           aria-current={path === url ? "page" : undefined}>{label}<ArrowUpRight size={18}/></Link>)}
-        <Link className={h.login} href="/admin/login" prefetch={false}>Sign in<ArrowUpRight size={18}/></Link>
+        <AccountLink className={h.login} arrow/>
       </nav>
       <Link className={h.talk} href="/contact">Let&apos;s talk <ArrowUpRight size={17}/></Link>
     </div>
@@ -108,7 +119,7 @@ export default function PublicNavbarGate({children}:{children:React.ReactNode}){
               <Link href="/#projects">Try the demos</Link>
               <Link href="/hr#pricing">HR pricing</Link>
               <Link href="mailto:support@logaxp.com">Support</Link>
-              <Link prefetch={false} href="/admin/login">Sign in</Link>
+              <AccountLink/>
             </div>
             <div className={c.reach}>
               <b>Contact</b>
