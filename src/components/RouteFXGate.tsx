@@ -1,5 +1,5 @@
 "use client";
-import { isMarketingPage } from "./marketingRoute";
+import { isAccountPage, isMarketingPage } from "./marketingRoute";
 
 import React, {useEffect,useState} from "react";
 import { usePathname } from "next/navigation";
@@ -13,7 +13,7 @@ export default function RouteFXGate({ children }: { children: React.ReactNode })
 
   const isPortal = isMarketingPage(pathname) ||
     pathname.startsWith("/portal") ||
-    pathname.startsWith("/admin") ||
+    isAccountPage(pathname) ||
     pathname.startsWith("/site-admin"); // include protected app routes too
 
   // ✅ Portal/Admin: NO Lenis, NO Cursor

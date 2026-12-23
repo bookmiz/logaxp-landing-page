@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import s from "./access.module.css";
 
-export default function Access({ children, signup = false }: { children: ReactNode; signup?: boolean }) {
+export default function Access({ children, signup = false, footer }: { children: ReactNode; signup?: boolean; footer?: ReactNode }) {
   return (
     <main className={s.page}>
       <Link href="/" aria-label="LogaXP home">
@@ -11,8 +11,8 @@ export default function Access({ children, signup = false }: { children: ReactNo
       </Link>
       <section className={s.panel}>{children}</section>
       <footer>
-        {signup ? <>Already have a workspace? <Link href="/admin/login">Sign in</Link></>
-          : <>New to LogaXP? <Link href="/admin/signup">Create a workspace</Link></>}
+        {footer ?? (signup ? <>Already have a workspace? <Link href="/admin/login">Sign in</Link></>
+          : <>New to LogaXP? <Link href="/admin/signup">Create a workspace</Link></>)}
       </footer>
     </main>
   );

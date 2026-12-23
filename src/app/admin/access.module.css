@@ -40,3 +40,14 @@
   .panel {margin:44px auto 36px}
   .logo {width:116px}
 }
+
+.fields {display:grid;gap:20px}
+.fields label {display:block;margin-bottom:8px}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.passwordBox {position:relative}
+.passwordBox button {position:absolute;inset:0 0 0 auto;display:grid;place-items:center;width:48px;color:#59625b}
+.feedback {margin-top:10px;font-size:14px;line-height:1.5;color:#ad2c22}
+.page a.primary {text-decoration:none}
+.page a.primary:hover {background:#aae934}
+.page :is(button,a):focus-visible {outline:2px solid #365e00;outline-offset:4px}
+@media(max-width:440px){.pair{grid-template-columns:1fr;gap:20px}}
