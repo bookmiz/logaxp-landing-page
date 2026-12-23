@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -354,7 +353,7 @@ export default function Navbar({
     <SidebarShell collapsed={collapsed}>
       <div className={cx("portal-sidebar-brand", collapsed && "is-collapsed")}>
         <div className={cx("flex items-center gap-2", collapsed && "flex-col")}>
-          <div className="portal-brand-avatar"><Image src="/logo-light.png" width={147} height={30} alt="LogaXP" unoptimized /></div>
+          <span role="img" aria-label="LogaXP" className="portal-brand-avatar"/>
 
           {!collapsed && (
             <div className="min-w-0">
