@@ -444,7 +444,7 @@ export default function ShowcaseDetailPage() {
                   </div>
 
                   <h1>
-                    {project.title}
+                    {project.slug==="gatherplux"?"GatherPlux":project.title}
                   </h1>
 
                   <p className="geist mt-5 text-base leading-relaxed text-slate-700 md:text-lg">
