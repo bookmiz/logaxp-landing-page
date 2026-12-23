@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Access from "../Access";
+import s from "../access.module.css";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Home, Loader2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { useAuth } from "@/logaxp/hooks/useAuth";
 import { toast } from "@/logaxp/components/ui/toast";
 
@@ -34,9 +33,6 @@ function getPasswordScore(password: string) {
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const steps = ["Workspace", "Owner", "Review"];
-const inputClassName =
-  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-4 focus:ring-slate-950/5";
-
 export default function SignupTenantPage() {
   const router = useRouter();
   const { signupTenant, loading, error } = useAuth();
@@ -61,7 +57,7 @@ export default function SignupTenantPage() {
     if (!tenantSlug) return "";
     if (tenantSlug !== normalizedSlug) return "Use lowercase letters, numbers, and hyphens.";
     if (!slugRegex.test(tenantSlug)) return "Use lowercase letters, numbers, and hyphens.";
-    if (tenantSlug.length < 2) return "Slug is too short.";
+    if (tenantSlug.length < 2) return "Use at least two characters.";
     return "";
   }, [tenantSlug, normalizedSlug]);
 
@@ -82,7 +78,9 @@ export default function SignupTenantPage() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit || loading) return;
+    if (loading) return;
+    if (step < 2) return goNext();
+    if (!canSubmit) return;
 
     try {
       const res = await signupTenant({
@@ -103,73 +101,14 @@ export default function SignupTenantPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6 md:px-8">
-        <Link href="/" className="inline-flex items-center gap-3" aria-label="LogaXP home">
-          <Image src="/logo-light.png" alt="LogaXP" width={126} height={36} priority className="h-auto w-[126px]" />
-        </Link>
-
-        <div className="flex items-center gap-3">
-          <Link href="/" className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-500 transition hover:text-slate-950 sm:inline-flex">
-            <Home className="h-4 w-4" />
-            Home
-          </Link>
-          <Link href="/admin/login" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50">
-            Sign in
-          </Link>
+    <Access signup>
+      {!success && <>
+        <div className={s.progress} aria-hidden="true">
+          {steps.map((label, i) => <span key={label} data-active={i <= step} />)}
         </div>
-      </header>
-
-      <section className="mx-auto max-w-3xl px-5 pb-16 pt-4 md:px-8 md:pt-8">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} className="text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#5f8700]">Workspace setup</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] md:text-5xl">
-            Create your organization.
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600">
-            Set up the workspace, add the owner account, and continue after email verification.
-          </p>
-        </motion.div>
-
-        <div className="mt-8">
-          <div className="flex items-center justify-center gap-2">
-            {steps.map((label, index) => {
-              const active = index === step;
-              const complete = index < step || Boolean(success);
-
-              return (
-                <React.Fragment key={label}>
-                  <button
-                    type="button"
-                    onClick={() => !success && index <= step && setStep(index)}
-                    className={[
-                      "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition",
-                      active
-                        ? "bg-slate-950 text-white"
-                        : complete
-                        ? "bg-[#a3d900]/20 text-[#5f8700]"
-                        : "bg-slate-100 text-slate-500",
-                    ].join(" ")}
-                  >
-                    <span className="grid h-5 w-5 place-items-center rounded-full bg-white/80 text-[11px] font-black text-slate-950">
-                      {complete ? <Check className="h-3.5 w-3.5" /> : index + 1}
-                    </span>
-                    <span className="hidden sm:inline">{label}</span>
-                  </button>
-                  {index < steps.length - 1 ? <div className="h-px w-8 bg-slate-200 sm:w-14" /> : null}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </div>
-
-        <motion.div
-          key={success ? "success" : step}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24 }}
-          className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-5 md:p-7"
-        >
+        <p className={s.step} aria-live="polite">Step {step + 1} of {steps.length} · {steps[step]}</p>
+      </>}
+      <div key={success ? "created" : step} className={s.stage}>
           {success ? (
             <SuccessState
               slug={success.organizationSlug || tenantSlug}
@@ -195,7 +134,7 @@ export default function SignupTenantPage() {
                   onTenantNameChange={setTenantName}
                   onTenantSlugChange={(value) => {
                     setSlugTouched(true);
-                    setTenantSlug(slugify(value));
+                    setTenantSlug(value.toLowerCase().trim());
                   }}
                 />
               ) : null}
@@ -221,43 +160,19 @@ export default function SignupTenantPage() {
                 />
               ) : null}
 
-              <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={() => setStep((value) => Math.max(value - 1, 0))}
-                  disabled={step === 0 || loading}
-                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-950 disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back
+              <div className={s.actions}>
+                {step > 0 && <button type="button" className={s.back} disabled={loading} onClick={() => setStep(step - 1)}>
+                  <ArrowLeft size={16}/> Back
+                </button>}
+                <button type="submit" className={s.primary} disabled={loading || !(step === 0 ? workspaceReady : step === 1 ? ownerReady : canSubmit)}>
+                  {loading && <Loader2 size={16} className="animate-spin"/>}
+                  {step === 2 ? "Create workspace" : "Continue"}
                 </button>
-
-                {step < 2 ? (
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    disabled={(step === 0 && !workspaceReady) || (step === 1 && !ownerReady)}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-black disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    Continue
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    disabled={!canSubmit || loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#a3d900] px-6 py-3 text-sm font-bold text-black transition hover:-translate-y-0.5 hover:brightness-95 disabled:pointer-events-none disabled:opacity-50"
-                  >
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                    Create workspace
-                  </button>
-                )}
               </div>
             </form>
           )}
-        </motion.div>
-      </section>
-    </main>
+      </div>
+    </Access>
   );
 }
 
@@ -277,36 +192,30 @@ function WorkspaceStep({
   return (
     <div>
       <StepHeading
-        title="Workspace details"
-        text="Choose the organization name and the URL-friendly workspace slug."
+        title="Create your workspace"
+        text="Give your organization a name and a short workspace ID."
       />
 
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
+      <div className="space-y-5">
         <Field label="Organization name">
           <input
+            autoComplete="organization"
             value={tenantName}
             onChange={(event) => onTenantNameChange(event.target.value)}
             placeholder="Acme Corporation"
-            className={inputClassName}
           />
         </Field>
 
-        <Field label="Workspace slug" error={slugError}>
+        <Field label="Workspace ID" error={slugError}>
           <input
             value={tenantSlug}
             onChange={(event) => onTenantSlugChange(event.target.value)}
             placeholder="acme"
-            className={inputClassName}
           />
         </Field>
       </div>
 
-      <div className="mt-5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-        Workspace URL preview:{" "}
-        <span className="font-mono font-semibold text-slate-950">
-          {tenantSlug ? `/t/${tenantSlug}` : "/t/your-workspace"}
-        </span>
-      </div>
+
     </div>
   );
 }
@@ -334,39 +243,36 @@ function OwnerStep({
   return (
     <div>
       <StepHeading
-        title="Owner account"
-        text="This user becomes the first administrator for the workspace."
+        title="Set up your account"
+        text="You’ll be the first administrator of this workspace."
       />
 
       <div className="mt-6 space-y-5">
         <Field label="Owner email" error={emailError}>
           <input
-            type="email"
+            type="email" autoComplete="email"
             value={ownerEmail}
             onChange={(event) => onOwnerEmailChange(event.target.value)}
             placeholder="admin@company.com"
-            className={inputClassName}
           />
         </Field>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="space-y-5">
           <Field label="Password">
             <input
-              type="password"
+              type="password" autoComplete="new-password"
               value={ownerPassword}
               onChange={(event) => onOwnerPasswordChange(event.target.value)}
               placeholder="Minimum 8 characters"
-              className={inputClassName}
             />
           </Field>
 
           <Field label="Confirm password" error={confirmError}>
             <input
-              type="password"
+              type="password" autoComplete="new-password"
               value={confirm}
               onChange={(event) => onConfirmChange(event.target.value)}
               placeholder="Re-enter password"
-              className={inputClassName}
             />
           </Field>
         </div>
@@ -405,12 +311,12 @@ function ReviewStep({
     <div>
       <StepHeading
         title="Review and create"
-        text="Confirm the workspace details before provisioning the owner account."
+        text="Check your details before creating the workspace."
       />
 
       <div className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200">
         <ReviewRow label="Organization" value={tenantName} />
-        <ReviewRow label="Workspace slug" value={`/${tenantSlug}`} />
+        <ReviewRow label="Workspace ID" value={tenantSlug} />
         <ReviewRow label="Owner email" value={ownerEmail} />
       </div>
 
@@ -444,7 +350,7 @@ function SuccessState({
 
       <div className="mx-auto mt-6 max-w-sm rounded-2xl bg-slate-50 px-4 py-3 text-sm">
         <span className="text-slate-500">Workspace:</span>{" "}
-        <span className="font-mono font-semibold text-slate-950">/{slug}</span>
+        <span className="font-mono font-semibold text-slate-950">{slug}</span>
       </div>
 
       <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
@@ -453,7 +359,7 @@ function SuccessState({
           onClick={onLogin}
           className="rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-black"
         >
-          Continue to login
+          Continue to sign in
         </button>
         <button
           type="button"
@@ -470,8 +376,8 @@ function SuccessState({
 function StepHeading({ title, text }: { title: string; text: string }) {
   return (
     <div>
-      <h2 className="text-2xl font-semibold tracking-[-0.035em]">{title}</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+      <h1>{title}</h1>
+      <p>{text}</p>
     </div>
   );
 }
@@ -496,7 +402,7 @@ function Field({
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-5 px-4 py-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
       <span className="text-slate-500">{label}</span>
       <span className="text-right font-semibold text-slate-950">{value}</span>
     </div>

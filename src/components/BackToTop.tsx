@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 gsap.registerPlugin(ScrollToPlugin);
 export default function BackToTop() {
   const pathname = usePathname();
-  if (isMarketingPage(pathname) || pathname.startsWith("/site-admin") || pathname.startsWith("/portal")) return null;
+  if (pathname.startsWith("/admin/") || isMarketingPage(pathname) || pathname.startsWith("/site-admin") || pathname.startsWith("/portal")) return null;
   return (
     <button
       type="button"
