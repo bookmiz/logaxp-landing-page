@@ -11,8 +11,7 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
+  X,
   Clock3,
   FileText,
   FlaskConical,
@@ -282,7 +281,7 @@ export default function Navbar({
   const membership = useAuthStore((state) => state.membership);
   const { logout: signOut } = useAuth();
   const [openGroups, setOpenGroups] = useState<string[]>([]);
-  const isMobileDrawer = mobileOpen !== undefined;
+
 
   // Mirror the API PermissionGuard only for navigation in an active workspace.
   // Never add grants to the actual membership or expose staff provisioning.
@@ -321,6 +320,11 @@ export default function Navbar({
   };
 
   const toggleGroupAndNavigate = (item: VisibleNavItem) => {
+    if (collapsed && item.children.length) {
+      onToggleCollapse?.();
+      setOpenGroups([item.name]);
+      return;
+    }
     setOpenGroups((current) =>
       current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name]
     );
@@ -359,20 +363,7 @@ export default function Navbar({
             </div>
           )}
 
-          {onToggleCollapse && !isMobileDrawer ? (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className={cx(
-                "ml-auto grid h-7 w-7 place-items-center rounded-md text-slate-600 transition hover:bg-lime-100",
-                collapsed && "ml-0"
-              )}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand" : "Collapse"}
-            >
-              {collapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
-            </button>
-          ) : null}
+
         </div>
 
         <div className="mt-4 h-px w-full bg-slate-100" />
@@ -453,5 +444,5 @@ export default function Navbar({
     return <aside className={cx("h-full", collapsed ? "w-[72px]" : "w-[224px]")}>{SidebarContent}</aside>;
   }
 
- return <Dialog.Root open={mobileOpen} onOpenChange={open => {if(!open) onMobileClose?.();}}><Dialog.Portal><Dialog.Overlay className="portal-drawer-overlay"/><Dialog.Content className="portal-mobile-drawer" aria-describedby={undefined} onCloseAutoFocus={event=>{event.preventDefault();document.getElementById("portal-menu-trigger")?.focus();}}><Dialog.Title className="sr-only">Workspace navigation</Dialog.Title><Dialog.Close className="portal-drawer-close" aria-label="Close sidebar">×</Dialog.Close>{SidebarContent}</Dialog.Content></Dialog.Portal></Dialog.Root>;
+ return <Dialog.Root open={mobileOpen} onOpenChange={open => {if(!open) onMobileClose?.();}}><Dialog.Portal><Dialog.Overlay className="portal-drawer-overlay"/><Dialog.Content className="portal-mobile-drawer" aria-describedby={undefined} onCloseAutoFocus={event=>{event.preventDefault();document.getElementById("portal-menu-trigger")?.focus();}}><Dialog.Title className="sr-only">Workspace navigation</Dialog.Title><Dialog.Close className="portal-drawer-close" aria-label="Close sidebar"><X size={19}/></Dialog.Close>{SidebarContent}</Dialog.Content></Dialog.Portal></Dialog.Root>;
 }

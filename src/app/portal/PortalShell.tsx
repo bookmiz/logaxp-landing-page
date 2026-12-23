@@ -7,10 +7,17 @@ type PortalShellProps = {children?: React.ReactNode; theme: "light" | "dark"; to
 export default function PortalShell({children,activeLink,setActiveLink}:PortalShellProps) {
  const [sidebarOpen,setSidebarOpen]=useState(false);
  const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
+ React.useEffect(()=>{
+   try {setSidebarCollapsed(localStorage.getItem("logaxp:collapsed")==="yes");} catch { /* Private browsing */ }
+ },[]);
+ function toggleSidebar(){
+   setSidebarCollapsed(!sidebarCollapsed);
+   try {localStorage.setItem("logaxp:collapsed",sidebarCollapsed?"no":"yes");} catch { /* Session only */ }
+ }
  return <div className="portal-console">
  <a className="portal-skip-link" href="#workspace-content">Skip to content</a>
- <div className="hidden h-full shrink-0 md:block"><Navbar activeLink={activeLink} setActiveLink={setActiveLink} collapsed={sidebarCollapsed} onToggleCollapse={()=>setSidebarCollapsed(value=>!value)} onNavigate={()=>setSidebarOpen(false)}/></div>
- <div className="flex min-w-0 flex-1 flex-col"><Header title={activeLink || "Dashboard"} onOpenSidebar={()=>setSidebarOpen(true)}/><main id="workspace-content" className="portal-content">{children}</main></div>
+ <div id="workspace-sidebar" className="hidden h-full shrink-0 md:block"><Navbar activeLink={activeLink} setActiveLink={setActiveLink} collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebar} onNavigate={()=>setSidebarOpen(false)}/></div>
+ <div className="flex min-w-0 flex-1 flex-col"><Header collapsed={sidebarCollapsed} onToggleSidebar={toggleSidebar} title={activeLink || "Dashboard"} onOpenSidebar={()=>setSidebarOpen(true)}/><main id="workspace-content" className="portal-content">{children}</main></div>
  <Navbar mobileOpen={sidebarOpen} onMobileClose={()=>setSidebarOpen(false)} activeLink={activeLink} setActiveLink={setActiveLink} collapsed={false} onNavigate={()=>setSidebarOpen(false)}/>
  </div>;
 }

@@ -78,9 +78,11 @@ html:has(.portal-console) { font-size: 16px; }
 @media(max-width:960px){.report-intro:after{display:none}}
 .portal-drawer-overlay { position:fixed; inset:0; z-index:60; background:#081b1399; }
 .portal-mobile-drawer { position:fixed; top:0; bottom:0; left:0; z-index:70; outline:none; }
-.portal-mobile-drawer .portal-sidebar { width:260px; }
+.portal-mobile-drawer .portal-sidebar { width:min(300px,90vw); }
+.portal-mobile-drawer .portal-sidebar-brand {padding-right:54px}
+@media(prefers-reduced-motion:no-preference){.portal-sidebar {transition:width .18s ease-out}}
 .portal-mobile-drawer .portal-nav-parent { min-height:44px; }
-.portal-drawer-close { position:absolute; right:8px; top:10px; z-index:2; width:28px; height:28px; font-size:23px; color:#25422f; }
+.portal-drawer-close { position:absolute; right:8px; top:16px; display:grid; place-items:center; z-index:2; width:44px; height:44px; font-size:23px; color:#25422f; }
 @media (max-width:767px) { .portal-content { padding:20px 16px; } .portal-topbar { height:58px; padding:8px 14px; } .portal-content h1 { font-size:23px; } .portal-report-row { padding:16px; gap:12px; } }
 
 @media (prefers-reduced-motion:reduce) { .portal-console *, .portal-mobile-drawer * { transition:none !important; animation:none !important; } }

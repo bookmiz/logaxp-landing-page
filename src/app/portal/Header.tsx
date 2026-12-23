@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Menu, Bell, UserRound, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Menu, Bell, UserRound, X } from "lucide-react";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
 import { useAuth } from "@/logaxp/hooks/useAuth";
 import { api } from "@/logaxp/lib/api/apiClient";
@@ -18,10 +18,14 @@ type Notification = {
 type HeaderProps = {
   title?: string;
   subtitle?: string;
+  collapsed: boolean;
+  onToggleSidebar: () => void;
   onOpenSidebar?: () => void;
 };
 export default function Header({
   title = "Dashboard",
+  collapsed,
+  onToggleSidebar,
   onOpenSidebar,
 }: HeaderProps) {
   const [panel, setPanel] = useState<"notifications" | "account" | null>(null);
@@ -62,6 +66,13 @@ export default function Header({
           onClick={onOpenSidebar}
         >
           <Menu className="h-5 w-5" />
+        </button>
+        <button type="button" onClick={onToggleSidebar}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-controls="workspace-sidebar" aria-expanded={!collapsed}
+          className="hidden size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-slate-600 transition-colors hover:bg-lime-100 md:grid">
+          {collapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
         </button>
         <Link href="/portal" className="portal-header-brand">
           Loga<span className="text-lime-600">XP</span>
