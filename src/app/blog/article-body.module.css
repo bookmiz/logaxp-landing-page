@@ -1,0 +1,11 @@
+.prose {overflow-wrap:anywhere;line-height:1.8;color:#26372f}
+.prose :is(h2,h3,h4) {font-size:1.5em;font-weight:650;letter-spacing:-.03em;line-height:1.26;margin:1.35em 0 .6em}
+.prose h3,.prose h4 {font-size:1.22em}
+.prose p {margin:.9em 0}
+.prose ul,.prose ol {padding-left:1.6em;list-style:disc;margin:1em 0}
+.prose ol {list-style:decimal}
+.prose blockquote {border-left:4px solid #a3dc50;margin:1.4em 0;padding-left:1.2em;font-style:italic}
+.prose a {color:#22654d;text-decoration:underline}
+.prose pre {overflow:auto;background:#f1f5f1;padding:1em;border-radius:10px}
+.prose img {width:auto;max-width:100%;height:auto;border-radius:14px;margin:1.5em auto}
+.prose :global(.ProseMirror-selectednode) {outline:3px solid #7fa942}

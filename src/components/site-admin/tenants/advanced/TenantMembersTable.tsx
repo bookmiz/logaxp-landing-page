@@ -74,7 +74,7 @@ function isValidEmail(value: string) {
 }
 
 
-export function TenantMembersTable({ tenantId, showInvite = true, canManage = true }: { tenantId: string; showInvite?: boolean; canManage?: boolean }) {
+export function TenantMembersTable({ tenantId, internalStaff = false, showInvite = true, canManage = true }: { tenantId: string; internalStaff?: boolean; showInvite?: boolean; canManage?: boolean }) {
   const {
     listMemberships,
     suspendMembership,
@@ -264,14 +264,19 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
     <div className="space-y-4">
 
       <div className="sa-directory">
-        <div className="sa-options sa-member-filter" role="group" aria-label="Filter members">
+        {!internalStaff && <div className="sa-options sa-member-filter" role="group" aria-label="Filter members">
           {([["total","All members",Users],["active","Active",UserCheck],["invited","Invited",Mail],["suspended","Suspended",PauseCircle],["removed","Removed",Archive],["owners","Owners",Crown]] as const).map(([key,label,Icon]) =>
             <button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>
               <Icon size={17}/><span>{label}</span><b>{loading?"…":counts[key]}</b>
             </button>)}
-        </div>
-        <div className="sa-tools">
+        </div>}
+        <div className={internalStaff ? "staff-tools" : "sa-tools"}>
           <div><Input aria-label="Search members" placeholder="Search email, title or role" value={search} onChange={e=>setSearch(e.target.value)} leftIcon={<Search size={16}/>}/></div>
+          {internalStaff && <select aria-label="Filter staff" value={filter} onChange={e => setFilter(e.target.value)}>
+            {(["total","active","invited","suspended","removed","owners"] as const).map(key =>
+              <option key={key} value={key}>{key === "total" ? "All staff" : key[0].toUpperCase() + key.slice(1)} ({counts[key]})</option>
+            )}
+          </select>}
           <Button variant="outline" aria-label="Refresh members" title="Refresh members" onClick={()=>void load()} loading={loading}><RefreshCcw size={16}/></Button>
           {showInvite && <Button className="sa-primary" onClick={()=>void openInviteDialog()}><UserPlus size={16}/>Invite member</Button>}
         </div>
@@ -298,15 +303,15 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
         <Card className="border-dashed">
           <CardContent className="p-0">
             <EmptyState
-              title={rows.length === 0 ? "No members in this tenant yet" : "No matching members"}
+              title={rows.length === 0 ? (internalStaff ? "No staff yet" : "No members in this tenant yet") : "No matching members"}
               description={
                 rows.length === 0
-                  ? "Invite users to this tenant and assign an optional initial role during invite."
+                  ? internalStaff ? "Invite a colleague, import staff or add an existing account." : "Invite users to this tenant and assign an optional initial role during invite."
                   : "Try a different search term or clear the search to see all memberships."
               }
               icon={<Shield className="h-8 w-8" />}
               action={
-                rows.length === 0 && showInvite ? (
+                rows.length === 0 && internalStaff ? undefined : rows.length === 0 && showInvite ? (
                   <Button onClick={() => void openInviteDialog()}>
                     <UserPlus className="h-4 w-4" />
                     Invite first member

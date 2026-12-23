@@ -1,3 +1,4 @@
+import { ArticleBody } from "./ArticleBody";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Cover } from "../../sections/Blog";
@@ -9,7 +10,7 @@ export function Reader({title,image,paragraphs,category}:{title:string;image?:st
     <small>{category}</small>
     <h1>{title}</h1>
     <Cover src={image} fallback="/images/journal-bloom.webp"/>
-    <article>{paragraphs.map((p,i)=><p key={i}>{p}</p>)}</article>
+    <ArticleBody body={paragraphs.join("\n\n")}/>
     <Link href="/contact">Discuss a project <ArrowUpRight size={18}/></Link>
   </main>
 }

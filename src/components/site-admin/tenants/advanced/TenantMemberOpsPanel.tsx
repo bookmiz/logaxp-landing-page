@@ -14,7 +14,6 @@ import {
   Clock3,
   XCircle,
   FileSpreadsheet,
-  Users,
 } from "lucide-react";
 
 import { useTenants } from "@/logaxp/hooks/useTenants";
@@ -25,7 +24,7 @@ import type {
 } from "@/logaxp/lib/tenants/tenant.types";
 import { toast } from "@/logaxp/components/ui/toast";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
+
 import { Button } from "@/logaxp/components/ui/button";
 import { Input } from "@/logaxp/components/ui/input";
 import { Badge } from "@/logaxp/components/ui/badge";
@@ -38,15 +37,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/logaxp/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableWrapper,
-} from "@/logaxp/components/ui/table";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/logaxp/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 
 type InvitationStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED" | string;
 
@@ -162,8 +154,10 @@ export function TenantMemberOpsPanel({
   tenantId,
   canRevokeInvites = true,
   onMembershipChanged,
+  children,
 }: {
   tenantId: string;
+  children: React.ReactNode;
   canRevokeInvites?: boolean;
   onMembershipChanged?: () => void | Promise<void>;
 }) {
@@ -209,14 +203,17 @@ export function TenantMemberOpsPanel({
   const [inviteRows, setInviteRows] = React.useState<InvitationRow[]>([]);
   const [inviteRowsLoading, setInviteRowsLoading] = React.useState(true);
   const [inviteSearch, setInviteSearch] = React.useState("");
+  const [invitations, setInvitations] = React.useState(false);
   const [inviteStatusFilter, setInviteStatusFilter] = React.useState<"ALL" | InvitationStatus>("ALL");
   const [invitePage, setInvitePage] = React.useState(1);
   const invitePageSize = 10;
   const [rowBusyMap, setRowBusyMap] = React.useState<Record<string, "revoke" | "resend" | null>>({});
 
+  const [inviteError, setInviteError] = React.useState(false);
   const loadInvitations = React.useCallback(async () => {
     try {
       setInviteRowsLoading(true);
+      setInviteError(false);
 
       // Keep API call compatible (no assumptions on query shape)
       const raw = await listInvitations(undefined, tenantId);
@@ -224,6 +221,7 @@ export function TenantMemberOpsPanel({
       setInviteRows(sortInvitations(rows));
     } catch (e) {
       console.error(e);
+      setInviteError(true);
       toast.error("Failed to load invitations");
     } finally {
       setInviteRowsLoading(false);
@@ -497,187 +495,72 @@ export function TenantMemberOpsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Action panel */}
-      <Card className="border-slate-200/80 dark:border-slate-800">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                Staff access
-              </CardTitle>
-              <CardDescription>
-                Invite new staff by email or add someone who already has a LogaXP account.
-              </CardDescription>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => void loadInvitations()} loading={inviteRowsLoading}>
-                {!inviteRowsLoading ? <RefreshCcw className="h-4 w-4" /> : null}
-                Refresh invitations
-              </Button>
-
-              <Button variant="outline" onClick={() => void openCreateDialog()}>
-                <UserPlus className="h-4 w-4" />
-                Add existing user
-              </Button>
-
-              <Button variant="outline" onClick={() => void openUploadDialog()}>
-                <Upload className="h-4 w-4" />
-                Import staff
-              </Button>
-
-              <Button onClick={() => void openInviteDialog()}>
-                <Mail className="h-4 w-4" />
-                Invite staff
-              </Button>
-            </div>
+      <div className="staff-switch">
+        <div role="group" aria-label="Staff view">
+          <button aria-pressed={!invitations} onClick={() => setInvitations(false)}>Directory</button>
+          <button aria-pressed={invitations} onClick={() => setInvitations(true)}>
+            Invitations {inviteCounts.pending > 0 && <b>{inviteCounts.pending} pending</b>}
+          </button>
+        </div>
+        <div>
+          <Button className="sa-primary" onClick={() => void openInviteDialog()}><Mail size={16}/>Invite staff</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" aria-label="More staff actions"><MoreHorizontal size={18}/></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => void openCreateDialog()}><UserPlus size={16}/>Add existing user</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void openUploadDialog()}><Upload size={16}/>Import staff</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+      <div hidden={invitations}>{children}</div>
+      {invitations && (
+        <div className="space-y-4">
+          <div className="staff-tools">
+            <div><Input aria-label="Search invitations" placeholder="Search email or ID"
+              value={inviteSearch} onChange={e => setInviteSearch(e.target.value)}
+              leftIcon={<Search size={16} />} /></div>
+            <select aria-label="Filter invitations" value={inviteStatusFilter} onChange={e => setInviteStatusFilter(e.target.value)}>
+              {(["total","pending","accepted","expired","revoked"] as const).map(key =>
+                <option key={key} value={key === "total" ? "ALL" : key.toUpperCase()}>
+                  {key === "total" ? "All invitations" : key[0].toUpperCase() + key.slice(1)} ({inviteCounts[key]})
+                </option>
+              )}
+            </select>
+            <Button variant="outline" aria-label="Refresh invitations" loading={inviteRowsLoading}
+              onClick={() => void loadInvitations()}><RefreshCcw size={16} /></Button>
           </div>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Total invites</div>
-              <div className="mt-1 text-lg font-semibold">{inviteCounts.total}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Pending</div>
-              <div className="mt-1 text-lg font-semibold">{inviteCounts.pending}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Accepted</div>
-              <div className="mt-1 text-lg font-semibold">{inviteCounts.accepted}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Expired</div>
-              <div className="mt-1 text-lg font-semibold">{inviteCounts.expired}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Revoked</div>
-              <div className="mt-1 text-lg font-semibold">{inviteCounts.revoked}</div>
-            </div>
-          </div>
-
-          {/* Search / filter */}
-          <div className="flex flex-col gap-2 md:flex-row md:items-center">
-            <div className="w-full md:max-w-md">
-              <Input
-                placeholder="Search invitations by email, id, status..."
-                value={inviteSearch}
-                onChange={(e) => setInviteSearch(e.target.value)}
-                leftIcon={<Search className="h-4 w-4" />}
-              />
-            </div>
-
-            <div className="w-full md:w-auto">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800">
-                <select
-                  className="h-10 w-full rounded-xl bg-transparent px-3 text-sm outline-none md:min-w-[180px]"
-                  value={inviteStatusFilter}
-                  onChange={(e) => setInviteStatusFilter(e.target.value as "ALL" | InvitationStatus)}
-                >
-                  <option value="ALL">All statuses</option>
-                  <option value="PENDING">PENDING</option>
-                  <option value="ACCEPTED">ACCEPTED</option>
-                  <option value="EXPIRED">EXPIRED</option>
-                  <option value="REVOKED">REVOKED</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-        </CardContent>
-      </Card>
-
-      {/* Invitations list */}
-      <Card className="border-slate-200/80 dark:border-slate-800">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Invitations</CardTitle>
-          <CardDescription>
-            Review pending invitations, send reminders or cancel access.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <TableWrapper>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Expires</TableHead>
-                  <TableHead>Accepted</TableHead>
-                  <TableHead>ID</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {inviteRowsLoading
-                  ? Array.from({ length: 6 }).map((_, i) => (
-                      <TableRow key={`invite-skeleton-${i}`}>
-                        <TableCell colSpan={7}>
-                          <div className="h-10 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-900" />
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  : pagedInvitations.length === 0
-                  ? (
-                    <TableRow>
-                      <TableCell colSpan={7}>
-                        <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-                          <Mail className="h-8 w-8 text-slate-400" />
-                          <div className="text-sm font-medium">No invitations found</div>
-                          <div className="text-xs text-slate-500">
-                            Try a different filter or send a new invite.
-                          </div>
-                          <Button size="sm" onClick={() => void openInviteDialog()}>
-                            <Mail className="h-4 w-4" />
-                            Invite staff
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                  : pagedInvitations.map((row) => {
+          <ul className="staff-invites">
+            {inviteRowsLoading ? <li role="status">Loading invitations...</li>
+              : inviteError ? <li role="alert">Invitations unavailable. Refresh to retry.</li>
+              : !pagedInvitations.length ? <li className="staff-empty">
+                <Mail size={24} />
+                <strong>{inviteRows.length ? "No matching invitations" : "No invitations yet"}</strong>
+                {inviteRows.length ? "Change the status or search term." : "Invitations will appear here once you send them."}
+              </li> : pagedInvitations.map(row => {
                       const busyAction = rowBusyMap[row.id];
                       const isPending = row.status === "PENDING";
                       const canResend = row.status === "PENDING" || row.status === "EXPIRED";
                       const canRevoke = canRevokeInvites && row.status === "PENDING";
 
                       return (
-                        <TableRow key={row.id}>
-                          <TableCell>
-                            <div className="min-w-0">
-                              <div className="truncate font-medium">
-                                {row.email ?? row.emailNormalized ?? "—"}
-                              </div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400">
-                                {row.invitedByUserId ? `Inviter: ${row.invitedByUserId}` : "—"}
-                              </div>
-                            </div>
-                          </TableCell>
-
-                          <TableCell>
-                            <Badge variant={invitationStatusBadgeVariant(row.status)} className="inline-flex items-center gap-1">
-                              {getStatusIcon(row.status)}
-                              {row.status}
-                            </Badge>
-                          </TableCell>
-
-                          <TableCell>{formatDateTime(row.createdAt)}</TableCell>
-                          <TableCell>{formatDateTime(row.expiresAt)}</TableCell>
-                          <TableCell>{formatDateTime(row.acceptedAt)}</TableCell>
-
-                          <TableCell>
-                            <span className="font-mono text-xs">{row.id}</span>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="flex flex-wrap justify-end gap-2">
+                        <li key={row.id}>
+                          <div>
+                            <strong>{row.email ?? row.emailNormalized ?? "Unknown recipient"}</strong>
+                            <details>
+                              <summary>Sent {formatDateTime(row.createdAt)}</summary>
+                              <div>Invitation ID {row.id}</div>
+                              {row.invitedByUserId && <div>Invited by {row.invitedByUserId}</div>}
+                              <div>Expires {formatDateTime(row.expiresAt)}</div>
+                              {row.acceptedAt && <div>Accepted {formatDateTime(row.acceptedAt)}</div>}
+                            </details>
+                          </div>
+                          <Badge variant={invitationStatusBadgeVariant(row.status)} className="inline-flex items-center gap-1">
+                            {getStatusIcon(row.status)}{row.status}
+                          </Badge>
+                          <div className="flex flex-wrap gap-2">
                               {canResend ? (
                                 <Button
                                   size="sm"
@@ -703,13 +586,10 @@ export function TenantMemberOpsPanel({
                                 </Button>
                               ) : null}
                             </div>
-                          </TableCell>
-                        </TableRow>
+                        </li>
                       );
                     })}
-              </TableBody>
-            </Table>
-          </TableWrapper>
+          </ul>
 
           {filteredInvitations.length > invitePageSize ? (
             <Pagination
@@ -719,8 +599,8 @@ export function TenantMemberOpsPanel({
               disabled={inviteRowsLoading}
             />
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      )}
 
       {/* Invite staff Dialog */}
       <Dialog

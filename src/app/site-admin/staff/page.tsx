@@ -43,7 +43,7 @@ export default function StaffPage() {
     <div className="space-y-6">
       <div className="admin-page-heading">
         <h1>Internal team</h1>
-        <p>Internal accounts only. Joining this workspace does not grant site administrator access.</p>
+        <p>Staff membership does not grant site admin access.</p>
       </div>
       {!workspace ? (
         <section className="space-y-4 rounded-2xl border p-6">
@@ -59,8 +59,9 @@ export default function StaffPage() {
         <p role="alert">Staff access requires one active internal workspace. Check the organization settings.</p>
       ) : (
         <div key={workspace.id} className="space-y-5">
-          <TenantMemberOpsPanel tenantId={workspace.id} onMembershipChanged={() => setRevision(v => v + 1)} />
-          <TenantMembersTable key={revision} tenantId={workspace.id} showInvite={false} />
+          <TenantMemberOpsPanel tenantId={workspace.id} onMembershipChanged={() => setRevision(v => v + 1)}>
+            <TenantMembersTable key={revision} tenantId={workspace.id} showInvite={false} internalStaff />
+          </TenantMemberOpsPanel>
         </div>
       )}
     </div>
