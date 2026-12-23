@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRoundPlus } from "lucide-react";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -352,7 +353,7 @@ export function EmployeesManager() {
   return (
     <div className="space-y-5">
       {/* Top shell header (Locations-style) */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="portal-module-heading flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">Employees</h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -380,7 +381,7 @@ export function EmployeesManager() {
 
             <PermissionGate permission="employee.write">
               <Button onClick={() => router.push("/portal/employees/new")} disabled={busyAny} className="gap-2">
-                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                <UserRoundPlus size={17} aria-hidden/>
                 Add employee
               </Button>
             </PermissionGate>
@@ -405,7 +406,7 @@ export function EmployeesManager() {
                 placeholder="Search employees…"
               />
               <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
-                <span>Tip: try name, email, or employee #</span>
+                <span>{q && "Employee search"}</span>
                 <button
                   type="button"
                   className="hover:text-slate-700 dark:hover:text-slate-200"
@@ -504,7 +505,7 @@ export function EmployeesManager() {
 
               {/* Table container (exact style as LocationsPage) */}
               <div className="overflow-hidden rounded-xl border bg-white dark:border-slate-800 dark:bg-slate-950">
-                <TableWrapper>
+                <TableWrapper className="portal-records">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -530,7 +531,7 @@ export function EmployeesManager() {
 
                         return (
                           <TableRow key={emp.id} className={cn(deleted && "opacity-70")}>
-                            <TableCell>
+                            <TableCell data-label="Employee">
                               <div className="min-w-0">
                                 <div className="font-semibold truncate">{fullName}</div>
                                 <div className="text-xs text-slate-500 truncate">
@@ -539,27 +540,27 @@ export function EmployeesManager() {
                               </div>
                             </TableCell>
 
-                            <TableCell>
+                            <TableCell data-label="Status">
                               <StatusBadge status={(emp as any)?.status} deleted={deleted} />
                             </TableCell>
 
-                            <TableCell>
+                            <TableCell data-label="Employment">
                               <EmploymentTypeBadge type={(emp as any)?.employmentType} />
                             </TableCell>
 
-                            <TableCell className="truncate">
+                            <TableCell data-label="Email" className="truncate">
                               <span className="text-sm">{(emp as any)?.workEmail ?? (emp as any)?.personalEmail ?? "—"}</span>
                             </TableCell>
 
-                            <TableCell className="truncate">
+                            <TableCell data-label="Assignment" className="truncate">
                               <span className="text-sm">{getPrimaryAssignmentLabel(primary)}</span>
                             </TableCell>
 
-                            <TableCell>
+                            <TableCell data-label="Updated">
                               {safeIso(((emp as any)?.updatedAt ?? (emp as any)?.createdAt) as string | null | undefined)}
                             </TableCell>
 
-                            <TableCell className="text-right">
+                            <TableCell data-label="Actions" className="text-right">
                               <div className="flex flex-wrap items-center justify-end gap-2">
                                 <Button
                                   size="sm"

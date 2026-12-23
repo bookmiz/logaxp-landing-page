@@ -4,6 +4,8 @@ import { cn } from "@/logaxp/lib/cn";
 export function TableWrapper({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      tabIndex={0}
+      data-table-scroll=""
       className={cn(
         "w-full overflow-auto rounded-2xl border border-slate-200/70 bg-white dark:bg-slate-950 dark:border-slate-800/70",
         className

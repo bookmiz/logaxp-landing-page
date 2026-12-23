@@ -168,9 +168,9 @@ export default function PortalAvailabilityAdminPage() {
       <div className="space-y-5">
         <TimeHeroCard
           title="Availability Rules"
-          description="Rules drive schedule generation, validation, and staffing decisions."
+          description="Filter by employee, unit or location."
           right={
-            <div className="flex w-full flex-col gap-3 xl:min-w-[760px]">
+            <div className="flex w-full flex-col gap-3 min-w-0">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div className="space-y-1">
                   <div className="text-xs font-medium text-slate-500 dark:text-slate-400">

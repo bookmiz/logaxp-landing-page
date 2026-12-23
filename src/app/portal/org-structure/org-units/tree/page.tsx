@@ -79,9 +79,9 @@ export default function OrgUnitsTreePage() {
             </div>
 
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
                 Org Unit Tree
-              </h1>
+              </h2>
               <p className="mt-1 max-w-2xl text-sm text-slate-600 md:text-base">
                 Explore your organizational hierarchy with a cleaner, modern tree experience.
               </p>

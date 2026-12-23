@@ -24,7 +24,7 @@ import {
 import { useEmployeeManagement } from "@/logaxp/hooks/useEmployeeManagement";
 import { useDebouncedValue } from "@/logaxp/hooks/useDebouncedValue";
 import { useHasPermission } from "@/logaxp/hooks/useHasPermission";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/logaxp/components/ui/card";
 import { Button } from "@/logaxp/components/ui/button";
 import { Badge } from "@/logaxp/components/ui/badge";
 import { Input } from "@/logaxp/components/ui/input";
@@ -127,7 +127,7 @@ function OverviewStatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <div data-ui-card="" className="portal-stat p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -278,11 +278,11 @@ export function EmployeesOverviewManager() {
   return (
     <div className="space-y-5">
       {/* Header + controls */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="portal-module-heading flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">Employees</h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Workforce overview – card or list view
+            Find a colleague or update their employment details.
           </p>
         </div>
 
@@ -291,35 +291,9 @@ export function EmployeesOverviewManager() {
             {initialLoading ? "Loading…" : `${total} employees`}
           </Badge>
 
-          <div className="flex items-center gap-1 border rounded-lg p-1 bg-white dark:bg-slate-950">
-            <Button
-              variant={viewMode === "cards" ? "default" : "ghost"}
-              size="sm"
-              className="h-8 px-3"
-              onClick={() => setViewMode("cards")}
-            >
-              <LayoutGrid className="h-4 w-4 mr-1.5" />
-              Cards
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              className="h-8 px-3"
-              onClick={() => setViewMode("list")}
-            >
-              <List className="h-4 w-4 mr-1.5" />
-              List
-            </Button>
-          </div>
-
           <Button variant="outline" onClick={() => void load()} disabled={busyAny}>
             <RefreshCcw className="h-4 w-4 mr-1.5" />
             Refresh
-          </Button>
-
-          <Button variant="outline" onClick={() => router.push("/portal/employees/table")}>
-            <Table2 className="h-4 w-4 mr-1.5" />
-            Full table
           </Button>
 
           <PermissionGate permission="employee.write">
@@ -332,26 +306,50 @@ export function EmployeesOverviewManager() {
       </div>
 
       {/* Stats */}
-      <EmployeeCsvActions onImported={() => void load()} />
+
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <OverviewStatCard title="Total loaded" value={rows.length} subtitle="Current result set" icon={<Users className="h-5 w-5" />} />
+        <OverviewStatCard title="On this page" value={rows.length} subtitle="Employee records" icon={<Users className="h-5 w-5" />} />
         <OverviewStatCard title="Active" value={stats.active} subtitle="Currently active" icon={<UserCheck className="h-5 w-5" />} />
         <OverviewStatCard title="Onboarding" value={stats.onboarding} subtitle="In onboarding" icon={<UserPlus className="h-5 w-5" />} />
         <OverviewStatCard title="Suspended / Deleted" value={`${stats.suspended} / ${stats.deleted}`} subtitle="Exceptions" icon={<UserX className="h-5 w-5" />} />
       </div>
 
-      {/* Main content card */}
+      <details className="portal-import"><summary>Import or export employee records</summary><EmployeeCsvActions onImported={() => void load()} /></details>
       <Card className="overflow-hidden">
         <CardHeader className="border-b bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-950">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-            <div>
-              <CardTitle className="text-base">Employee list</CardTitle>
-              <CardDescription>Search, filter and manage records</CardDescription>
+            <div className="flex flex-wrap gap-2 items-center">
+          <div role="group" aria-label="Directory layout" className="flex items-center gap-1 border rounded-lg p-1 bg-white dark:bg-slate-950">
+            <Button
+              variant={viewMode === "cards" ? "default" : "ghost"}
+              size="sm"
+              className="h-8 px-3"
+              aria-pressed={viewMode === "cards"} onClick={() => setViewMode("cards")}
+            >
+              <LayoutGrid className="h-4 w-4 mr-1.5" />
+              Cards
+            </Button>
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              className="h-8 px-3"
+              aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}
+            >
+              <List className="h-4 w-4 mr-1.5" />
+              List
+            </Button>
+          </div>
+
+          <Button variant="outline" onClick={() => router.push("/portal/employees/table")}>
+            <Table2 className="h-4 w-4 mr-1.5" />
+            All columns
+          </Button>
+
             </div>
             <div className="w-full xl:w-[360px]">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search employee..." className="pl-9" />
+                <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search employees" placeholder="Search employees" className="pl-9" />
               </div>
             </div>
           </div>
@@ -422,7 +420,7 @@ export function EmployeesOverviewManager() {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border overflow-hidden">
+            <div className="portal-records rounded-xl border overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -578,13 +576,13 @@ function EmployeeListRow({
 
   return (
     <TableRow className={cn(deleted && "opacity-70 bg-slate-50/50 dark:bg-slate-900/30")}>
-      <TableCell className="font-medium">{fullName(emp)}</TableCell>
-      <TableCell><StatusBadge status={(emp as any)?.status} deleted={deleted} /></TableCell>
-      <TableCell><EmploymentTypeBadge type={(emp as any)?.employmentType} /></TableCell>
-      <TableCell className="text-slate-600 dark:text-slate-300">{(emp as any)?.workEmail ?? "—"}</TableCell>
-      <TableCell>{String((emp as any)?.employeeNumber ?? "—")}</TableCell>
-      <TableCell className="text-slate-500 dark:text-slate-400 text-sm">{safeIso((emp as any)?.updatedAt ?? (emp as any)?.createdAt)}</TableCell>
-      <TableCell className="text-right">
+      <TableCell data-label="Employee" className="font-medium">{fullName(emp)}</TableCell>
+      <TableCell data-label="Status"><StatusBadge status={(emp as any)?.status} deleted={deleted} /></TableCell>
+      <TableCell data-label="Type"><EmploymentTypeBadge type={(emp as any)?.employmentType} /></TableCell>
+      <TableCell data-label="Email" className="text-slate-600 dark:text-slate-300">{(emp as any)?.workEmail ?? "—"}</TableCell>
+      <TableCell data-label="Employee number">{String((emp as any)?.employeeNumber ?? "—")}</TableCell>
+      <TableCell data-label="Updated" className="text-slate-500 dark:text-slate-400 text-sm">{safeIso((emp as any)?.updatedAt ?? (emp as any)?.createdAt)}</TableCell>
+      <TableCell data-label="Actions" className="text-right">
         <DropdownMenu>
           <DropdownMenuTrigger asChild disabled={busyAny}>
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0" disabled={busy}>

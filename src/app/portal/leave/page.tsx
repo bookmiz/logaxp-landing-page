@@ -267,30 +267,17 @@ const meta = {
         </>
       }
     >
-      {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="portal-view-filter" role="group" aria-label="Filter records">
         <button
           type="button"
-          onClick={() => setView("all")}
-          className={cn(
-            "rounded-full border px-3 py-1.5 text-sm",
-            view === "all"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-          )}
+          onClick={() => setView("all")} aria-pressed={view==="all"}
         >
           All
         </button>
 
         <button
           type="button"
-          onClick={() => setView("me")}
-          className={cn(
-            "rounded-full border px-3 py-1.5 text-sm",
-            view === "me"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-          )}
+          onClick={() => setView("me")} aria-pressed={view==="me"}
         >
           My requests
         </button>
@@ -298,13 +285,7 @@ const meta = {
         {canApprove ? (
           <button
             type="button"
-            onClick={() => setView("pending")}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
-              view === "pending"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-            )}
+            onClick={() => setView("pending")} aria-pressed={view==="pending"}
           >
             Pending approvals
           </button>

@@ -264,7 +264,7 @@ export function EmployeesFullTableManager() {
   const [positionId, setPositionId] = React.useState("");
   const [costCenterId, setCostCenterId] = React.useState("");
   const [includeDeleted, setIncludeDeleted] = React.useState(false);
-  const [showFilters, setShowFilters] = React.useState(true);
+  const [showFilters, setShowFilters] = React.useState(false);
 
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(30);
@@ -439,8 +439,8 @@ export function EmployeesFullTableManager() {
   return (
     <div className="space-y-5">
       {/* Premium Header / Control Surface */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-slate-100 shadow-sm dark:border-slate-800 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-        <div className="flex flex-col gap-5 p-5 md:p-6 xl:flex-row xl:items-start xl:justify-between">
+      <div className="portal-module-heading">
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
               <Users className="h-3.5 w-3.5" />
@@ -449,11 +449,10 @@ export function EmployeesFullTableManager() {
 
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                Employee Full Table
+                Employee records
               </h1>
               <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300">
-                Dense enterprise view for workforce records, advanced filtering, status updates,
-                restore flows, and fast row-level actions.
+                Filter records, update employment status or restore an archived employee.
               </p>
             </div>
           </div>
@@ -477,6 +476,7 @@ export function EmployeesFullTableManager() {
 
             <Button
               variant="outline"
+              aria-expanded={showFilters}
               onClick={() => setShowFilters((v) => !v)}
               disabled={busyAny}
               className="gap-2 rounded-xl"
@@ -508,23 +508,6 @@ export function EmployeesFullTableManager() {
           </div>
         </div>
 
-        <div className="grid gap-3 border-t border-slate-200 bg-white/70 p-4 md:grid-cols-3 md:p-5 dark:border-slate-800 dark:bg-slate-950/60">
-          <MetricCard
-            icon={<Users className="h-4 w-4" />}
-            label="Visible Rows"
-            value={String(rows.length)}
-          />
-          <MetricCard
-            icon={<BriefcaseBusiness className="h-4 w-4" />}
-            label="Page"
-            value={`${page} / ${Math.max(1, totalPages)}`}
-          />
-          <MetricCard
-            icon={<Building2 className="h-4 w-4" />}
-            label="Org Filters Loaded"
-            value={String(orgUnits.length + locations.length + positions.length + costCenters.length)}
-          />
-        </div>
       </div>
 
       {/* Filters */}
@@ -535,7 +518,8 @@ export function EmployeesFullTableManager() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by name, email, employee #..."
+              aria-label="Search employees"
+              placeholder="Search name, email or employee number"
               className="h-11 rounded-xl pl-9"
             />
           </div>
@@ -742,8 +726,8 @@ export function EmployeesFullTableManager() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-          <div className="max-h-[72vh] overflow-auto">
-            <table className="w-full min-w-[1540px] border-separate border-spacing-0 text-sm">
+          <div className="portal-records max-h-[72vh] overflow-auto" tabIndex={0} role="region" aria-label="Employee records">
+            <table className="w-full min-w-[1150px] border-separate border-spacing-0 text-sm">
               <thead className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur dark:bg-slate-900/95">
                 <tr>
                   <th className="border-b border-slate-200 px-4 py-3 text-left font-semibold dark:border-slate-800">
@@ -787,7 +771,7 @@ export function EmployeesFullTableManager() {
                         deleted && "opacity-70"
                       )}
                     >
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Employee" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <div className="truncate font-semibold text-slate-900 dark:text-slate-50">
@@ -809,15 +793,15 @@ export function EmployeesFullTableManager() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Status" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <StatusBadge status={getEmployeeStatus(emp)} deleted={deleted} />
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Employment" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <EmploymentTypeBadge type={getEmploymentType(emp)} />
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Emails" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <div className="space-y-1">
                           <div className="text-slate-900 dark:text-slate-50">
                             {getEmployeeWorkEmail(emp)}
@@ -828,7 +812,7 @@ export function EmployeesFullTableManager() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Phones" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <div className="space-y-1">
                           <div>{getEmployeeWorkPhone(emp)}</div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -837,7 +821,7 @@ export function EmployeesFullTableManager() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Assignment" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <div className="max-w-[320px]">
                           <div className="truncate text-slate-900 dark:text-slate-50">
                             {getAssignmentLabel(primary)}
@@ -848,7 +832,7 @@ export function EmployeesFullTableManager() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                      <td data-label="Hire / Start" className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <div className="space-y-1">
                           <div>Hire: {safeDate(getEmployeeHireDate(emp))}</div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -857,7 +841,7 @@ export function EmployeesFullTableManager() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-100 px-4 py-3 text-right dark:border-slate-800">
+                      <td data-label="Actions" className="border-b border-slate-100 px-4 py-3 text-right dark:border-slate-800">
                         <div className="flex justify-end">
                           <EmployeeRowActions
                             employee={emp}
@@ -941,35 +925,6 @@ export function EmployeesFullTableManager() {
 
 /* ---------------------------------------
  * metric card
- * -------------------------------------- */
-function MetricCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="flex items-center gap-3">
-        <div className="rounded-2xl bg-slate-100 p-2.5 text-slate-700 dark:bg-slate-900 dark:text-slate-300">
-          {icon}
-        </div>
-        <div>
-          <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {label}
-          </div>
-          <div className="text-lg font-semibold text-slate-900 dark:text-slate-50">{value}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------
- * row actions dropdown
  * -------------------------------------- */
 function EmployeeRowActions({
   employee,

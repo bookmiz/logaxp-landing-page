@@ -30,8 +30,8 @@ function projectDates(project: Project) {
 }
 
 export function ProjectRequiredState({
-  title = "Choose a project first.",
-  description = "This area is project-scoped. Select a project and we will open the same workspace with the project context attached.",
+  title = "Choose a project",
+  description = "Search by project name and select one to continue.",
   targetPath,
   targetLabel = "Open here",
   className,
@@ -52,7 +52,7 @@ export function ProjectRequiredState({
   return (
     <div className={cn("rounded-[1.5rem] border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950 md:p-4", className)}>
       <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-        <div>
+        <div className="rounded-2xl bg-[var(--soft)] p-5">
           <div className="grid h-8 w-8 place-items-center rounded-2xl bg-[#86BF00]/15 text-[#5E8500] dark:text-[#86BF00]">
             <FolderKanban className="h-4 w-4" />
           </div>

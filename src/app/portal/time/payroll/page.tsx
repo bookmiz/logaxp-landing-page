@@ -292,43 +292,24 @@ export default function PortalTimePayrollPage() {
           }
         />
 
-        {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="portal-view-filter" role="group" aria-label="Filter records">
           <button
             type="button"
-            onClick={() => setTab("periods")}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
-              tab === "periods"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-            )}
+            onClick={() => setTab("periods")} aria-pressed={tab==="periods"}
           >
             Pay periods
           </button>
 
           <button
             type="button"
-            onClick={() => setTab("timesheets")}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
-              tab === "timesheets"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-            )}
+            onClick={() => setTab("timesheets")} aria-pressed={tab==="timesheets"}
           >
             Timesheets
           </button>
 
           <button
             type="button"
-            onClick={() => setTab("overtime")}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
-              tab === "overtime"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-            )}
+            onClick={() => setTab("overtime")} aria-pressed={tab==="overtime"}
           >
             Overtime
           </button>

@@ -146,7 +146,7 @@ export default function PortalTimersPage() {
   return (
     <TimeShell
       title="Timers"
-      subtitle="Focused work sessions with start/stop/switch — fast, auditable, and tenant-scoped."
+      subtitle="Start a timer or switch tasks without losing recorded time."
       pill="Time & Leave • Timers"
       actions={
         <Button variant="outline" onClick={refresh} disabled={busy}>
@@ -159,7 +159,7 @@ export default function PortalTimersPage() {
       <div className="space-y-5">
         <TimeHeroCard
           title="Timers"
-          description="Track focused work sessions and produce clean, analyzable history."
+          description="Review recorded sessions for the selected dates."
           right={
             <TimeRangePicker
               from={range.from}

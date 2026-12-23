@@ -128,7 +128,7 @@ export default function OnboardingInstanceDetailPage() {
     <div className="space-y-4 p-6">
       {/* Header */}
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="portal-module-heading">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -139,7 +139,7 @@ export default function OnboardingInstanceDetailPage() {
                 <OnboardingStatusPill value={status} kind="instance" />
               </div>
 
-              <CardTitle className="text-xl">Onboarding Instance</CardTitle>
+              <h1>Employee onboarding</h1>
               <CardDescription className="flex flex-wrap gap-x-4 gap-y-1">
                 <span className="font-mono text-xs">{row.id}</span>
                 <span>

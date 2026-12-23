@@ -20,12 +20,14 @@ type HeaderProps = {
   subtitle?: string;
   collapsed: boolean;
   onToggleSidebar: () => void;
+  sidebarOpen?: boolean;
   onOpenSidebar?: () => void;
 };
 export default function Header({
   title = "Dashboard",
   collapsed,
   onToggleSidebar,
+  sidebarOpen,
   onOpenSidebar,
 }: HeaderProps) {
   const [panel, setPanel] = useState<"notifications" | "account" | null>(null);
@@ -62,7 +64,7 @@ export default function Header({
           type="button"
           id="portal-menu-trigger"
           className="rounded-lg p-2 md:hidden"
-          aria-label="Open sidebar"
+          aria-label="Open sidebar" aria-expanded={sidebarOpen}
           onClick={onOpenSidebar}
         >
           <Menu className="h-5 w-5" />

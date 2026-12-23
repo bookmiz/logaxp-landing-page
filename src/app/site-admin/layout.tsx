@@ -36,6 +36,7 @@ function hasSiteAdminRole(user: unknown): boolean {
 }
 
 function getSiteAdminActiveLink(pathname: string): string {
+  if (pathname.startsWith("/site-admin/staff")) return "LogaXP staff";
   if (pathname.startsWith("/site-admin/security")) return "Security";
   if (pathname.startsWith("/site-admin/users")) return "Users";
   if (pathname.startsWith("/site-admin/tenants")) return "Tenants";

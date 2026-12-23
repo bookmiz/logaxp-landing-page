@@ -26,7 +26,7 @@ export default function HRPageContent(){
           <h1>Happy teams<span>.</span><br/><em>Simpler HR</em><span>.</span></h1>
           <p className={s.intro}>Welcome new hires, track hours and approve time off in one workspace your whole team can use.</p>
           <div className={s.actions}>
-            <Link className={s.primary} href="/demo">Book a demo <ArrowUpRight/></Link>
+            <Link className={s.primary} href="/admin/signup">Create a workspace <ArrowUpRight/></Link>
             <a className={s.secondary} href="#workflows">Try it out <ArrowDown/></a>
           </div>
         </div>

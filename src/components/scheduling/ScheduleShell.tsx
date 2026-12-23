@@ -158,7 +158,7 @@ export function ScheduleShell({
                     <Button size="lg" variant="outline" onClick={() => router.push("/portal")}>
                       Back to Dashboard
                     </Button>
-                    <Button size="lg" onClick={() => router.push("/portal/settings/workspace")}>
+                    <Button size="lg" onClick={() => router.push("/portal/settings")}>
                       Switch Workspace
                     </Button>
                   </div>

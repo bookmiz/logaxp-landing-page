@@ -28,12 +28,13 @@ export function TimeRangePicker({
   compact,
 }: Props) {
   return (
-    <div className={cx("flex flex-wrap items-center gap-2", compact && "gap-1.5")}>
-      <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <div className={cx("portal-range min-w-0 max-w-full flex flex-wrap items-center gap-2", compact && "gap-1.5")}>
+      <div className="portal-dates min-w-0 max-w-full inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <Calendar className="h-4 w-4 text-slate-500" />
         <div className="flex items-center gap-2">
           <input
             type="date"
+            aria-label="From date"
             value={from}
             onChange={(e) => onChange({ from: e.target.value, to })}
             className="bg-transparent text-xs text-slate-700 outline-none dark:text-slate-200"
@@ -41,6 +42,7 @@ export function TimeRangePicker({
           <span className="text-slate-400">→</span>
           <input
             type="date"
+            aria-label="To date"
             value={to}
             onChange={(e) => onChange({ from, to: e.target.value })}
             className="bg-transparent text-xs text-slate-700 outline-none dark:text-slate-200"
@@ -48,7 +50,7 @@ export function TimeRangePicker({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onLast7} disabled={!onLast7}>
           Last 7d
         </Button>

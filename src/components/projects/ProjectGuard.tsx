@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 
+import { ProjectShell } from "./ProjectShell";
 import { ProjectRequiredState } from "./ProjectRequiredState";
 
 export function ProjectGuard({
@@ -15,12 +16,14 @@ export function ProjectGuard({
   const pathname = usePathname();
 
   if (!projectId) {
+    const titles:Record<string,string> = {boards:"Boards",backlog:"Backlog",sprints:"Sprints"};
     return (
-      <ProjectRequiredState
-        targetPath={pathname || "/portal/projects"}
-        targetLabel="Open workspace"
-        description="Boards, sprints, backlog, and work items belong to a project. Select a project and we will attach the project context automatically."
-      />
+      <ProjectShell title={titles[pathname.split("/")[2]] ?? "Work items"}>
+        <ProjectRequiredState
+          targetPath={pathname || "/portal/projects"}
+          targetLabel="Open project"
+        />
+      </ProjectShell>
     );
   }
 

@@ -163,7 +163,7 @@ export function TenantSubscriptionManager() {
   return (
     <div className="space-y-8 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      <div className="portal-module-heading flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-primary/10 p-2.5 text-primary">

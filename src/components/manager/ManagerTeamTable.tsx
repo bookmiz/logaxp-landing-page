@@ -19,17 +19,14 @@ export function ManagerTeamTable({
   items: ManagerTeamListItem[];
 }) {
   return (
-    <TableWrapper>
+    <TableWrapper className="portal-records">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Employee</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Employment</TableHead>
-            <TableHead>Org Unit</TableHead>
+            <TableHead>Role and team</TableHead>
             <TableHead>Location</TableHead>
-            <TableHead>Position</TableHead>
-            <TableHead>Cost Center</TableHead>
             <TableHead>Supervisor</TableHead>
           </TableRow>
         </TableHeader>
@@ -37,7 +34,7 @@ export function ManagerTeamTable({
         <TableBody>
           {items.map((item) => (
             <TableRow key={item.id}>
-              <TableCell>
+              <TableCell data-label="Employee">
                 <div className="font-semibold text-slate-900">
                   {fullName(item)}
                 </div>
@@ -47,17 +44,19 @@ export function ManagerTeamTable({
                 <div className="text-xs text-slate-500">{item.workEmail ?? "—"}</div>
               </TableCell>
 
-              <TableCell>{item.status ?? "—"}</TableCell>
-              <TableCell>{item.employmentType ?? "—"}</TableCell>
-              <TableCell>{item.primaryAssignment?.orgUnit?.name ?? "—"}</TableCell>
-              <TableCell>{item.primaryAssignment?.location?.name ?? "—"}</TableCell>
-              <TableCell>
-                {item.primaryAssignment?.position?.title ??
-                  item.primaryAssignment?.position?.name ??
-                  "—"}
+              <TableCell data-label="Status">
+                <strong>{item.status?.replaceAll("_"," ") ?? "—"}</strong>
+                <div className="text-xs text-slate-500">{item.employmentType?.replaceAll("_"," ")}</div>
               </TableCell>
-              <TableCell>{item.primaryAssignment?.costCenter?.name ?? "—"}</TableCell>
-              <TableCell>
+              <TableCell data-label="Role and team">
+                {item.primaryAssignment?.position?.title ?? item.primaryAssignment?.position?.name ?? "—"}
+                <div className="text-xs text-slate-500">{item.primaryAssignment?.orgUnit?.name}</div>
+              </TableCell>
+              <TableCell data-label="Location">
+                {item.primaryAssignment?.location?.name ?? "—"}
+                {item.primaryAssignment?.costCenter?.name && <div className="text-xs text-slate-500">Cost center · {item.primaryAssignment.costCenter.name}</div>}
+              </TableCell>
+              <TableCell data-label="Supervisor">
                 {item.primaryAssignment?.manager
                   ? fullName(item.primaryAssignment.manager)
                   : "—"}

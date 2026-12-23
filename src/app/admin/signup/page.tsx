@@ -192,8 +192,8 @@ function WorkspaceStep({
   return (
     <div>
       <StepHeading
-        title="Create your workspace"
-        text="Give your organization a name and a short workspace ID."
+        title="Create your HR workspace"
+        text="Choose a name and ID for your organization in LogaXP HR Suite."
       />
 
       <div className="space-y-5">

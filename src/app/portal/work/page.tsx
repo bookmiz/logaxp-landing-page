@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Workflow,
   ArrowRight,
-  Sparkles,
   X,
   Search as SearchIcon,
   CheckCircle2,
@@ -301,24 +300,11 @@ export default function WorkHomePage() {
   const activeProjectId = normalizeProjectId(activeProject?.id ?? projectIdFromUrl);
 
   return (
-    <ProjectShell projectId={activeProjectId} title="Work" subtitle="Project management, boards, work items, workflows, and testing." pill="Portal • Work">
+    <ProjectShell projectId={activeProjectId} title="Work" subtitle="Project management, boards, work items, workflows, and testing." pill="Projects">
       <div className="space-y-5">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
-              <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
-              Work Hub
-            </div>
-
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-              Everything that ships — in one place
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Projects, boards, work items, workflows, and QA — organized and tenant-safe.
-            </p>
-
             {/* Active project bar */}
             <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
               <span className="font-medium">Active project:</span>

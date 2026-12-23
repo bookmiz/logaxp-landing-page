@@ -130,7 +130,7 @@ export default function ApprovalsQueuePage() {
       requiredAnyCapabilities={["portal.time"]}
     >
       <div className="space-y-5">
-        <TimeHeroCard title="Approvals" description="High-trust approvals with selection + audit notes." />
+        <TimeHeroCard title="Approvals" description="Select timesheets and add a note to your decision." />
         <PayrollNavCards />
 
         <div className="grid gap-3 md:grid-cols-3">

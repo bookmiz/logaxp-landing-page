@@ -38,7 +38,7 @@ export default function PayrollSettingsPage() {
   return (
     <TimeShell
       title="Time Settings"
-      subtitle="Tenant-scoped rules that govern attendance UX and payroll boundaries."
+      subtitle="Set attendance rules and pay period boundaries for your workspace."
       pill="Time • Payroll • Settings"
       actions={
         <Button variant="outline" onClick={refresh} disabled={busy}>

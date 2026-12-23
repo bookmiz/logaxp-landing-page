@@ -72,7 +72,7 @@ export default function OnboardingTemplateDetailPage() {
   return (
     <div className="space-y-4 p-6">
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="portal-module-heading">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +87,7 @@ export default function OnboardingTemplateDetailPage() {
                 ) : null}
               </div>
 
-              <CardTitle className="text-xl">{tpl.name}</CardTitle>
+              <h1>{tpl.name}</h1>
               <CardDescription>
                 {tpl.description ?? "Manage steps and structure for this onboarding template."}
               </CardDescription>

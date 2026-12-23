@@ -205,9 +205,9 @@ export default function TimeClockDetailPage() {
                     </div>
 
                     <div>
-                      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
+                      <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
                         {getEmployeeName(clock)}
-                      </h1>
+                      </h2>
                       <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         {getEmployeeMeta(clock)}
                       </div>

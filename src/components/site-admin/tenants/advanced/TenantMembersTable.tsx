@@ -10,7 +10,6 @@ import {
   RefreshCcw,
   UserPlus,
   Mail,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useTenants } from "@/logaxp/hooks/useTenants";
@@ -74,12 +73,8 @@ function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-type InviteResult = {
-  invitationId: string;
-  inviteToken?: string;
-} | null;
 
-export function TenantMembersTable({ tenantId }: { tenantId: string }) {
+export function TenantMembersTable({ tenantId, showInvite = true, canManage = true }: { tenantId: string; showInvite?: boolean; canManage?: boolean }) {
   const {
     listMemberships,
     suspendMembership,
@@ -105,7 +100,6 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
   const [inviteEmail, setInviteEmail] = React.useState("");
   const [inviteTitle, setInviteTitle] = React.useState("");
   const [inviteRoleId, setInviteRoleId] = React.useState<string>("");
-  const [lastInvite, setLastInvite] = React.useState<InviteResult>(null);
 
   const load = React.useCallback(async () => {
     try {
@@ -243,8 +237,7 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
         ...(inviteRoleId ? { roleIds: [inviteRoleId] } : {}),
       } as InviteMemberInput;
 
-      const result = await inviteMember(payload, tenantId);
-      setLastInvite(result ?? null);
+      await inviteMember(payload, tenantId);
 
       toast.success("Invitation sent successfully");
 
@@ -282,10 +275,10 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
                 {!loading ? <RefreshCcw className="h-4 w-4" /> : null}
                 Refresh
               </Button>
-              <Button onClick={() => void openInviteDialog()}>
+              {showInvite && <Button onClick={() => void openInviteDialog()}>
                 <UserPlus className="h-4 w-4" />
                 Invite Member
-              </Button>
+              </Button>}
             </div>
           </div>
         </CardHeader>
@@ -329,28 +322,6 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
             />
           </div>
 
-          {/* Last invite info (useful for dev/admin visibility) */}
-          {lastInvite ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-900/60 dark:bg-emerald-950/30">
-              <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <div className="min-w-0">
-                  <div className="font-medium text-emerald-800 dark:text-emerald-300">
-                    Last invitation sent successfully
-                  </div>
-                  <div className="mt-1 text-emerald-700 dark:text-emerald-400">
-                    Invitation ID: <span className="font-mono text-xs">{lastInvite.invitationId}</span>
-                  </div>
-                  {lastInvite.inviteToken ? (
-                    <div className="mt-1 text-emerald-700 dark:text-emerald-400">
-                      Invite token (dev/admin visibility):{" "}
-                      <span className="font-mono text-xs break-all">{lastInvite.inviteToken}</span>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ) : null}
         </CardContent>
       </Card>
 
@@ -367,7 +338,7 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
               }
               icon={<Shield className="h-8 w-8" />}
               action={
-                rows.length === 0 ? (
+                rows.length === 0 && showInvite ? (
                   <Button onClick={() => void openInviteDialog()}>
                     <UserPlus className="h-4 w-4" />
                     Invite first member
@@ -457,7 +428,7 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
                           <TableCell>{formatDateTime(row.joinedAt)}</TableCell>
 
                           <TableCell>
-                            <div className="flex flex-wrap justify-end gap-2">
+                            {canManage && <div className="flex flex-wrap justify-end gap-2">
                               {row.status !== "ACTIVE" && row.status !== "REMOVED" ? (
                                 <Button
                                   size="sm"
@@ -497,7 +468,7 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
                                   Remove
                                 </Button>
                               ) : null}
-                            </div>
+                            </div>}
                           </TableCell>
                         </TableRow>
                       );
@@ -540,8 +511,7 @@ export function TenantMembersTable({ tenantId }: { tenantId: string }) {
               <div className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-4 w-4 text-slate-500" />
                 <div className="text-slate-600 dark:text-slate-300">
-                  The user will receive an invitation to join this tenant. If your backend returns a dev invite token,
-                  it will appear in the members page after success.
+                  The invitation goes to the email address below.
                 </div>
               </div>
             </div>

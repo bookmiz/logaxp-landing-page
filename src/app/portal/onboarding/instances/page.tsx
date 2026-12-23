@@ -64,7 +64,7 @@ function Shell({
 }) {
   return (
     <div className="space-y-5 p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="portal-module-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
             <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
@@ -220,8 +220,8 @@ export default function OnboardingInstancesPage() {
 
   return (
     <Shell
-      title="Instances"
-      subtitle="Run onboarding for employees based on templates (start, progress, complete)."
+      title="New hires"
+      subtitle="Start a checklist or follow a new hire’s progress."
       actions={
         <Link
           href="/portal/onboarding/templates"
@@ -241,7 +241,7 @@ export default function OnboardingInstancesPage() {
         <CardHeader className="relative pb-3">
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
-            Onboarding Instances
+            Onboarding progress
           </CardTitle>
           <CardDescription>
             Showing <span className="font-medium">{rows.length}</span> result{rows.length === 1 ? "" : "s"}.
@@ -348,11 +348,11 @@ export default function OnboardingInstancesPage() {
       <Card className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <CardContent className="space-y-4 p-4">
           {initialLoading ? (
-            <div className="text-sm text-slate-500">Loading instances...</div>
+            <div className="text-sm text-slate-500">Loading checklists…</div>
           ) : rows.length === 0 ? (
             <EmptyState
-              title="No instances"
-              description="Create an onboarding instance to begin tracking an employee's onboarding steps."
+              title="No onboarding records yet"
+              description="Start a checklist for a new hire."
               action={<Button onClick={() => setCreateOpen(true)}>Create instance</Button>}
             />
           ) : (

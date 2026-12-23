@@ -347,7 +347,7 @@ export default function PortalTimeEntriesPage() {
   return (
     <TimeShell
       title="Time Entries"
-      subtitle="Track, edit, audit, and export time records with full role-based scoping."
+      subtitle="Review hours, correct entries and export records."
       pill="Time & Leave • Entries"
       actions={
         <div className="flex flex-wrap items-center gap-3">
@@ -400,7 +400,7 @@ export default function PortalTimeEntriesPage() {
         )}
 
         {/* Filters + Stats */}
-        <div className="sticky top-0 z-20 -mx-4 bg-background/95 backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8">
+        <div className="min-w-0">
           <div className="py-5">
             <TimeEntryFilters
               q={q}

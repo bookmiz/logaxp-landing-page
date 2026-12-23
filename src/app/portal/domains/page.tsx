@@ -1,14 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Globe, Building2, Info } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/logaxp/components/ui/card";
 import { EmptyState } from "@/logaxp/components/ui/empty-state";
 import { TenantDomainsManager } from "@/logaxp/components/site-admin/tenants/advanced/TenantDomainsManager";
@@ -103,27 +100,11 @@ export default function TenantPortalDomainsPage() {
 
   return (
     <div className="space-y-4 p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
-            Domain Management
-          </CardTitle>
-          <CardDescription>
-            Manage custom domains for <strong>{tenant.name ?? tenant.id}</strong>.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300">
-            <div className="flex items-start gap-2">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-               Domain management 
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <header className="portal-module-heading space-y-2">
+        <span className="text-xs font-semibold">{tenant.name ?? tenant.id}</span>
+        <h1>Custom domains</h1>
+        <p>Connect and manage domains for this workspace.</p>
+      </header>
 
       <TenantDomainsManager tenant={tenantView} onDomainsChange={handleDomainsChange} />
     </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { SectionStrip } from "@/logaxp/components/ui/SectionNav";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Save,
-  RefreshCcw,
   Briefcase,
   UserPlus,
   Mail,
@@ -175,28 +175,6 @@ function InlineErrors({ errors }: { errors: string[] }) {
   );
 }
 
-function StatusPill({ status }: { status: "todo" | "error" | "ok" }) {
-  const cls =
-    status === "ok"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200"
-      : status === "error"
-      ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200"
-      : "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/30 dark:text-slate-200";
-
-  const label = status === "ok" ? "OK" : status === "error" ? "Fix" : "—";
-
-  return (
-    <span
-      className={cx(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
-        cls
-      )}
-    >
-      {label}
-    </span>
-  );
-}
-
 type StepKey = "basic" | "contact" | "demographics" | "dates" | "metadata" | "review";
 
 type StepDef = {
@@ -207,83 +185,13 @@ type StepDef = {
 };
 
 const STEPS: StepDef[] = [
-  { key: "basic", title: "Basic", subtitle: "Identity + employment type", icon: UserPlus },
+  { key: "basic", title: "Profile", subtitle: "Identity + employment type", icon: UserPlus },
   { key: "contact", title: "Contact", subtitle: "Emails + phone numbers", icon: Mail },
-  { key: "demographics", title: "Demographics", subtitle: "DOB, gender, marital status", icon: Users },
+  { key: "demographics", title: "Personal", subtitle: "DOB, gender, marital status", icon: Users },
   { key: "dates", title: "Employment dates", subtitle: "Hire/start/probation", icon: Calendar },
-  { key: "metadata", title: "Metadata", subtitle: "Custom JSON attributes", icon: ClipboardList },
+  { key: "metadata", title: "Advanced", subtitle: "Custom JSON attributes", icon: ClipboardList },
   { key: "review", title: "Review", subtitle: "Confirm and save", icon: CheckCircle2 },
 ];
-
-function Stepper({
-  active,
-  setActive,
-  status,
-}: {
-  active: StepKey;
-  setActive: (k: StepKey) => void;
-  status: Record<StepKey, "todo" | "error" | "ok">;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        {STEPS.map((s, idx) => {
-          const Icon = s.icon;
-          const st = status[s.key];
-          const isActive = active === s.key;
-
-          const dot =
-            st === "ok"
-              ? "bg-emerald-500"
-              : st === "error"
-              ? "bg-rose-500"
-              : "bg-slate-300 dark:bg-slate-700";
-
-          return (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => setActive(s.key)}
-              className={cx(
-                "group w-full text-left rounded-xl border px-3 py-3 transition",
-                isActive
-                  ? "border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40"
-                  : "border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:hover:bg-slate-900/30"
-              )}
-            >
-              <div className="flex items-start gap-3">
-                <div
-                  className={cx(
-                    "mt-0.5 grid h-9 w-9 place-items-center rounded-xl border",
-                    isActive
-                      ? "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"
-                      : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"
-                  )}
-                >
-                  <Icon className="h-4 w-4 text-slate-700 dark:text-slate-200" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                      {idx + 1}. {s.title}
-                    </div>
-                    <span className={cx("h-2 w-2 rounded-full", dot)} />
-                  </div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">
-                    {s.subtitle}
-                  </div>
-                </div>
-
-                <ChevronRight className="mt-1 h-4 w-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function ReviewRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -518,10 +426,6 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
   };
 
   const stepTitle = STEPS.find((s) => s.key === activeStep)?.title ?? "Edit";
-  const stepSubtitle =
-    STEPS.find((s) => s.key === activeStep)?.subtitle ??
-    "Update employee details.";
-
   const totalSteps = STEPS.length;
   const stepNumber = activeIndex + 1;
 
@@ -596,16 +500,16 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
   return (
     <div className="space-y-5">
       {/* Page header */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="portal-module-heading flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="grid h-10 w-10 place-items-center rounded-xl border bg-white dark:bg-slate-950 dark:border-slate-800">
               <Briefcase className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">Edit Employee</h1>
+              <h1 className="text-xl font-semibold tracking-tight">Edit employee</h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Multi-step editor for identity, contact, HR information, and metadata.
+                {[firstName, lastName].filter(Boolean).join(" ")}
               </p>
             </div>
           </div>
@@ -627,16 +531,6 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
             Back
           </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => void load()}
-            disabled={saving}
-            type="button"
-            className="gap-2"
-          >
-            <RefreshCcw className="h-4 w-4" />
-            Refresh
-          </Button>
 
           <Button
             onClick={() => void submit()}
@@ -651,87 +545,20 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
         </div>
       </div>
 
-      {/* Left stepper + right form */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[360px_1fr]">
-        <div className="space-y-3">
-          <Stepper active={activeStep} setActive={setActiveStep} status={stepStatus} />
-
-          <Card className="overflow-hidden rounded-2xl">
-            <CardHeader className="border-b bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-950">
-              <CardTitle className="text-base">Save rules</CardTitle>
-              <CardDescription>Saving is allowed when critical steps are valid.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 p-4 text-sm text-slate-700 dark:text-slate-300">
-              <div className="flex items-start justify-between gap-3">
-                <span>Basic Information</span>
-                <StatusPill status={basicErrors.length ? "error" : "ok"} />
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <span>Contact Validation</span>
-                <StatusPill status={contactErrors.length ? "error" : "ok"} />
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <span>Metadata JSON (if provided)</span>
-                <StatusPill
-                  status={
-                    metadataErrors.length ? "error" : metadataText.trim() ? "ok" : "todo"
-                  }
-                />
-              </div>
-              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/30 dark:text-slate-300">
-                Tip: Use “Next” to proceed. It blocks only when the current step has critical errors.
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
+      <SectionStrip label="Edit employee">
+        {STEPS.map(({key,title,icon:Icon})=>(
+          <button key={key} type="button" disabled={saving} onClick={()=>setActiveStep(key)} aria-pressed={activeStep===key}>
+            <Icon className="h-4 w-4"/>{title}
+            {stepStatus[key]==="error" && <span className="text-red-700">Check</span>}
+          </button>
+        ))}
+      </SectionStrip>
+      <div>
         <div className="space-y-4">
-          <Card className="overflow-hidden rounded-2xl">
-            <CardHeader className="border-b bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-950">
-              <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-                <div className="space-y-1">
-                  <CardTitle className="text-base">{stepTitle}</CardTitle>
-                  <CardDescription>{stepSubtitle}</CardDescription>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {activeStep !== "basic" ? (
-                    <Button
-                      variant="outline"
-                      type="button"
-                      onClick={goPrev}
-                      className="gap-2"
-                      disabled={saving}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      Previous
-                    </Button>
-                  ) : null}
-
-                  {activeStep !== "review" ? (
-                    <Button type="button" onClick={goNext} className="gap-2" disabled={saving}>
-                      Next
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      onClick={() => void submit()}
-                      disabled={!canSave}
-                      loading={saving}
-                      className="gap-2"
-                    >
-                      <Save className="h-4 w-4" />
-                      Save changes
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </CardHeader>
-
+          <Card className="rounded-2xl">
             <CardContent className="space-y-4 p-4 md:p-6">
               {activeStep === "basic" ? (
-                <Section title="Basic Information" subtitle="Core identity and employment settings.">
+                <Section title="Basic Information" subtitle="Name, employee number and employment type.">
                   {basicErrors.length ? <InlineErrors errors={basicErrors} /> : null}
 
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -811,7 +638,7 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
               ) : null}
 
               {activeStep === "demographics" ? (
-                <Section title="Demographics" subtitle="Optional HR demographic attributes.">
+                <Section title="Demographics" subtitle="Date of birth, gender and marital status.">
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <DateField label="DOB" value={dob} onChange={setDob} hint="Optional" />
 
@@ -927,7 +754,7 @@ export function EmployeeEditManager({ employeeId }: { employeeId: string }) {
 
                   {!canSave ? (
                     <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
-                      Cannot save yet. Fix the issues shown in the left panel (Basic/Contact/Metadata).
+                      Check the highlighted sections before saving.
                     </div>
                   ) : (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">

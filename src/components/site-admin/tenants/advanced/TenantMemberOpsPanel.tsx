@@ -14,7 +14,6 @@ import {
   Clock3,
   XCircle,
   FileSpreadsheet,
-  Sparkles,
   Users,
 } from "lucide-react";
 
@@ -65,10 +64,6 @@ type InvitationRow = {
   payload?: unknown;
 };
 
-type InviteResult = {
-  invitationId: string;
-  inviteToken?: string;
-} | null;
 
 function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
@@ -165,9 +160,11 @@ function sortInvitations(rows: InvitationRow[]) {
 
 export function TenantMemberOpsPanel({
   tenantId,
+  canRevokeInvites = true,
   onMembershipChanged,
 }: {
   tenantId: string;
+  canRevokeInvites?: boolean;
   onMembershipChanged?: () => void | Promise<void>;
 }) {
   const {
@@ -191,9 +188,6 @@ export function TenantMemberOpsPanel({
   const [roles, setRoles] = React.useState<Role[]>([]);
   const [rolesLoading, setRolesLoading] = React.useState(false);
 
-  const [lastInvite, setLastInvite] = React.useState<InviteResult>(null);
-  const [lastUploadResult, setLastUploadResult] = React.useState<Record<string, unknown> | null>(null);
-  const [lastCreateResult, setLastCreateResult] = React.useState<Record<string, unknown> | null>(null);
 
   const loadRoles = React.useCallback(async () => {
     try {
@@ -317,6 +311,7 @@ export function TenantMemberOpsPanel({
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [inviting, setInviting] = React.useState(false);
   const [inviteEmail, setInviteEmail] = React.useState("");
+  const [employeeId, setEmployeeId] = React.useState("");
   const [inviteTitle, setInviteTitle] = React.useState("");
   const [inviteRoleIds, setInviteRoleIds] = React.useState<string[]>([]);
 
@@ -330,6 +325,7 @@ export function TenantMemberOpsPanel({
   const resetInviteForm = () => {
     setInviteEmail("");
     setInviteTitle("");
+    setEmployeeId("");
     setInviteRoleIds([]);
   };
 
@@ -353,6 +349,7 @@ export function TenantMemberOpsPanel({
 
     const dto: InviteMemberInput = {
       email,
+      ...(employeeId.trim() ? { payload: { employeeId: employeeId.trim() } } : {}),
       ...(inviteTitle.trim() ? { title: inviteTitle.trim() } : {}),
       ...(inviteRoleIds.length ? { roleIds: inviteRoleIds } : {}),
     } as InviteMemberInput;
@@ -360,8 +357,7 @@ export function TenantMemberOpsPanel({
     try {
       setInviting(true);
 
-      const result = await inviteMember(dto, tenantId);
-      setLastInvite((result ?? null) as InviteResult);
+      await inviteMember(dto, tenantId);
 
       toast.success("Invitation sent");
       setInviteOpen(false);
@@ -427,8 +423,7 @@ export function TenantMemberOpsPanel({
 
     try {
       setCreatingMember(true);
-      const res = await createMember(dto, tenantId);
-      setLastCreateResult(res);
+      await createMember(dto, tenantId);
       toast.success("Member created successfully");
 
       setCreateOpen(false);
@@ -452,7 +447,6 @@ export function TenantMemberOpsPanel({
   const [uploadOpen, setUploadOpen] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
-  const [uploadReplaceRoles, setUploadReplaceRoles] = React.useState(false);
   const [uploadRoleIds, setUploadRoleIds] = React.useState<string[]>([]);
 
   const openUploadDialog = async () => {
@@ -464,7 +458,6 @@ export function TenantMemberOpsPanel({
 
   const resetUploadForm = () => {
     setSelectedFile(null);
-    setUploadReplaceRoles(false);
     setUploadRoleIds([]);
   };
 
@@ -483,18 +476,10 @@ export function TenantMemberOpsPanel({
     try {
       setUploading(true);
 
-      const form = new FormData();
-      form.append("file", selectedFile);
-
-      // Optional metadata. If your backend ignores unknown fields, these are useful.
-      // If your DTO is strict, remove these fields and keep only "file".
-      if (uploadRoleIds.length) form.append("roleIds", JSON.stringify(uploadRoleIds));
-      form.append("replaceRoles", String(uploadReplaceRoles));
-
-      const res = await uploadMembers(form, tenantId);
-      setLastUploadResult(res);
-
-      toast.success("Bulk upload completed");
+      const result = await uploadMembers({file: selectedFile, defaultRoleIds: uploadRoleIds}, tenantId);
+      const summary = [result.createdCount ?? 0, "added,", result.failedCount ?? 0, "failed"].join(" ");
+      if (result.failedCount) toast.error(summary + ". " + (result.errors?.[0]?.message ?? "Check the file."));
+      else toast.success(summary);
       setUploadOpen(false);
       resetUploadForm();
 
@@ -519,32 +504,32 @@ export function TenantMemberOpsPanel({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
-                Member Onboarding Operations
+                Staff access
               </CardTitle>
               <CardDescription>
-                Create members directly, bulk upload members, and manage tenant invitations (list / send / resend / revoke).
+                Invite new staff by email or add someone who already has a LogaXP account.
               </CardDescription>
             </div>
 
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => void loadInvitations()} loading={inviteRowsLoading}>
                 {!inviteRowsLoading ? <RefreshCcw className="h-4 w-4" /> : null}
-                Refresh Invitations
+                Refresh invitations
               </Button>
 
               <Button variant="outline" onClick={() => void openCreateDialog()}>
                 <UserPlus className="h-4 w-4" />
-                Create Member
+                Add existing user
               </Button>
 
               <Button variant="outline" onClick={() => void openUploadDialog()}>
                 <Upload className="h-4 w-4" />
-                Upload Members
+                Import staff
               </Button>
 
               <Button onClick={() => void openInviteDialog()}>
                 <Mail className="h-4 w-4" />
-                Invite Member
+                Invite staff
               </Button>
             </div>
           </div>
@@ -552,7 +537,7 @@ export function TenantMemberOpsPanel({
 
         <CardContent className="space-y-4">
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
               <div className="text-xs text-slate-500 dark:text-slate-400">Total invites</div>
               <div className="mt-1 text-lg font-semibold">{inviteCounts.total}</div>
@@ -572,10 +557,6 @@ export function TenantMemberOpsPanel({
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
               <div className="text-xs text-slate-500 dark:text-slate-400">Revoked</div>
               <div className="mt-1 text-lg font-semibold">{inviteCounts.revoked}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Roles loaded</div>
-              <div className="mt-1 text-lg font-semibold">{roles.length}</div>
             </div>
           </div>
 
@@ -607,50 +588,6 @@ export function TenantMemberOpsPanel({
             </div>
           </div>
 
-          {/* last results */}
-          {(lastInvite || lastCreateResult || lastUploadResult) && (
-            <div className="space-y-2">
-              {lastInvite ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                  <div className="flex items-start gap-2">
-                    <Sparkles className="mt-0.5 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <div className="min-w-0">
-                      <div className="font-medium text-emerald-800 dark:text-emerald-300">
-                        Invitation sent
-                      </div>
-                      <div className="mt-1 text-emerald-700 dark:text-emerald-400">
-                        Invitation ID: <span className="font-mono text-xs">{lastInvite.invitationId}</span>
-                      </div>
-                      {lastInvite.inviteToken ? (
-                        <div className="mt-1 text-emerald-700 dark:text-emerald-400">
-                          Invite token (dev/test):{" "}
-                          <span className="font-mono text-xs break-all">{lastInvite.inviteToken}</span>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              {lastCreateResult ? (
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs dark:border-blue-900/60 dark:bg-blue-950/20">
-                  <div className="mb-1 font-medium text-blue-800 dark:text-blue-300">Last createMember response</div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap break-words text-blue-700 dark:text-blue-200">
-                    {JSON.stringify(lastCreateResult, null, 2)}
-                  </pre>
-                </div>
-              ) : null}
-
-              {lastUploadResult ? (
-                <div className="rounded-xl border border-purple-200 bg-purple-50 p-3 text-xs dark:border-purple-900/60 dark:bg-purple-950/20">
-                  <div className="mb-1 font-medium text-purple-800 dark:text-purple-300">Last uploadMembers response</div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap break-words text-purple-700 dark:text-purple-200">
-                    {JSON.stringify(lastUploadResult, null, 2)}
-                  </pre>
-                </div>
-              ) : null}
-            </div>
-          )}
         </CardContent>
       </Card>
 
@@ -659,7 +596,7 @@ export function TenantMemberOpsPanel({
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Invitations</CardTitle>
           <CardDescription>
-            List invitations and perform resend / revoke actions.
+            Review pending invitations, send reminders or cancel access.
           </CardDescription>
         </CardHeader>
 
@@ -699,7 +636,7 @@ export function TenantMemberOpsPanel({
                           </div>
                           <Button size="sm" onClick={() => void openInviteDialog()}>
                             <Mail className="h-4 w-4" />
-                            Invite Member
+                            Invite staff
                           </Button>
                         </div>
                       </TableCell>
@@ -709,7 +646,7 @@ export function TenantMemberOpsPanel({
                       const busyAction = rowBusyMap[row.id];
                       const isPending = row.status === "PENDING";
                       const canResend = row.status === "PENDING" || row.status === "EXPIRED";
-                      const canRevoke = row.status === "PENDING";
+                      const canRevoke = canRevokeInvites && row.status === "PENDING";
 
                       return (
                         <TableRow key={row.id}>
@@ -785,21 +722,21 @@ export function TenantMemberOpsPanel({
         </CardContent>
       </Card>
 
-      {/* Invite Member Dialog */}
+      {/* Invite staff Dialog */}
       <Dialog
         open={inviteOpen}
         onOpenChange={(open) => {
           if (!inviting) setInviteOpen(open);
         }}
       >
-        <DialogContent className="sm:max-w-[760px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[760px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              Invite Member
+              Invite staff
             </DialogTitle>
             <DialogDescription>
-              Sends a tenant invitation and optionally pre-assigns roleIds.
+              Choose the roles this person should receive when they accept.
             </DialogDescription>
           </DialogHeader>
 
@@ -819,6 +756,9 @@ export function TenantMemberOpsPanel({
               onChange={(e) => setInviteTitle(e.target.value)}
             />
 
+            <Input label="Employee ID (optional)" value={employeeId}
+              placeholder="Link an existing employee record"
+              onChange={event => setEmployeeId(event.target.value)} />
             <div className="space-y-2">
               <div className="text-sm font-medium">Initial Roles (optional)</div>
               {rolesLoading ? (
@@ -827,7 +767,7 @@ export function TenantMemberOpsPanel({
                 </div>
               ) : roles.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-500 dark:border-slate-700">
-                  No roles available for this tenant.
+                  No roles available for this workspace.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -846,10 +786,10 @@ export function TenantMemberOpsPanel({
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs">{role.key}</span>
+                            <span className="text-sm font-medium">{role.name || role.key}</span>
                             {role.isSystem ? <Badge variant="muted">system</Badge> : null}
                           </div>
-                          <div className="text-xs text-slate-500">{role.name}</div>
+
                         </div>
                       </label>
                     );
@@ -858,20 +798,6 @@ export function TenantMemberOpsPanel({
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-1 font-medium">InviteMemberInput preview</div>
-              <pre className="overflow-x-auto">
-{JSON.stringify(
-  {
-    email: normalizeEmail(inviteEmail || "user@company.com"),
-    ...(inviteTitle.trim() ? { title: inviteTitle.trim() } : {}),
-    ...(inviteRoleIds.length ? { roleIds: inviteRoleIds } : {}),
-  },
-  null,
-  2
-)}
-              </pre>
-            </div>
           </div>
 
           <DialogFooter>
@@ -895,21 +821,21 @@ export function TenantMemberOpsPanel({
         </DialogContent>
       </Dialog>
 
-      {/* Create Member Dialog */}
+      {/* Add existing user Dialog */}
       <Dialog
         open={createOpen}
         onOpenChange={(open) => {
           if (!creatingMember) setCreateOpen(open);
         }}
       >
-        <DialogContent className="sm:max-w-[760px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[760px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="h-4 w-4" />
-              Create Member (Direct)
+              Add existing user
             </DialogTitle>
             <DialogDescription>
-              Directly creates a membership for an existing user (based on your backend createMember flow).
+              Give an existing LogaXP user access to this workspace.
             </DialogDescription>
           </DialogHeader>
 
@@ -920,7 +846,7 @@ export function TenantMemberOpsPanel({
               placeholder="existing-user@company.com"
               value={createEmail}
               onChange={(e) => setCreateEmail(e.target.value)}
-              hint="This should match an existing user account if your backend createMember requires that."
+              hint="For a new user, send an invitation instead."
             />
 
             <Input
@@ -938,7 +864,7 @@ export function TenantMemberOpsPanel({
                 </div>
               ) : roles.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-500 dark:border-slate-700">
-                  No roles available for this tenant.
+                  No roles available for this workspace.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -957,10 +883,10 @@ export function TenantMemberOpsPanel({
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs">{role.key}</span>
+                            <span className="text-sm font-medium">{role.name || role.key}</span>
                             {role.isSystem ? <Badge variant="muted">system</Badge> : null}
                           </div>
-                          <div className="text-xs text-slate-500">{role.name}</div>
+
                         </div>
                       </label>
                     );
@@ -969,20 +895,6 @@ export function TenantMemberOpsPanel({
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-1 font-medium">CreateTenantMemberInput preview</div>
-              <pre className="overflow-x-auto">
-{JSON.stringify(
-  {
-    email: normalizeEmail(createEmail || "existing-user@company.com"),
-    ...(createTitle.trim() ? { title: createTitle.trim() } : {}),
-    ...(createRoleIds.length ? { roleIds: createRoleIds } : {}),
-  },
-  null,
-  2
-)}
-              </pre>
-            </div>
           </div>
 
           <DialogFooter>
@@ -1000,27 +912,27 @@ export function TenantMemberOpsPanel({
             </Button>
             <Button onClick={() => void handleCreateMember()} loading={creatingMember}>
               <UserPlus className="h-4 w-4" />
-              Create Member
+              Add existing user
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Upload Members Dialog */}
+      {/* Import staff Dialog */}
       <Dialog
         open={uploadOpen}
         onOpenChange={(open) => {
           if (!uploading) setUploadOpen(open);
         }}
       >
-        <DialogContent className="sm:max-w-[820px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[820px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Upload className="h-4 w-4" />
-              Upload Members (Bulk)
+              Import staff
             </DialogTitle>
             <DialogDescription>
-              Upload a file for bulk member creation. This uses <code>uploadMembers()</code> from your hook.
+              Add existing LogaXP accounts to this workspace. Invite new users by email.
             </DialogDescription>
           </DialogHeader>
 
@@ -1031,7 +943,7 @@ export function TenantMemberOpsPanel({
                 <div className="space-y-1 text-slate-600 dark:text-slate-300">
                   <div className="font-medium">Bulk upload file</div>
                   <div className="text-xs">
-                    Accepts CSV/XLSX depending on your backend parser. This component sends multipart FormData with key <strong>file</strong>.
+                    Upload a CSV or XLSX file with an email or userId column.
                   </div>
                 </div>
               </div>
@@ -1079,10 +991,10 @@ export function TenantMemberOpsPanel({
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs">{role.key}</span>
+                            <span className="text-sm font-medium">{role.name || role.key}</span>
                             {role.isSystem ? <Badge variant="muted">system</Badge> : null}
                           </div>
-                          <div className="text-xs text-slate-500">{role.name}</div>
+
                         </div>
                       </label>
                     );
@@ -1091,30 +1003,8 @@ export function TenantMemberOpsPanel({
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={uploadReplaceRoles}
-                onChange={(e) => setUploadReplaceRoles(e.target.checked)}
-                className="h-4 w-4 rounded"
-              />
-              Replace existing role assignments during upload (if backend supports it)
-            </label>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-1 font-medium">FormData preview (conceptual)</div>
-              <pre className="overflow-x-auto">
-{JSON.stringify(
-  {
-    file: selectedFile?.name ?? null,
-    ...(uploadRoleIds.length ? { roleIds: uploadRoleIds } : {}),
-    replaceRoles: uploadReplaceRoles,
-  },
-  null,
-  2
-)}
-              </pre>
-            </div>
+
           </div>
 
           <DialogFooter>
@@ -1132,7 +1022,7 @@ export function TenantMemberOpsPanel({
             </Button>
             <Button onClick={() => void handleUploadMembers()} loading={uploading}>
               <Upload className="h-4 w-4" />
-              Upload Members
+              Import staff
             </Button>
           </DialogFooter>
         </DialogContent>

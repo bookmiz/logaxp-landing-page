@@ -2,8 +2,8 @@ import Link from "next/link";
 export default function TestingGuide() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
-      <h1 className="text-2xl font-bold">Testing guide</h1>
-      <ol className="list-decimal space-y-4 pl-5">
+      <header className="portal-module-heading"><h1>Testing guide</h1><p className="mt-2">From your first test case to a completed run.</p></header>
+      <ol className="portal-steps">
         <li>Create a suite to organize related test cases.</li>
         <li>
           Add each test case with the actions to perform and the expected

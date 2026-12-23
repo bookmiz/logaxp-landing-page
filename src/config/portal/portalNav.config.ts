@@ -86,10 +86,10 @@ export const PORTAL_NAV_CONFIG: PortalNavConfig[] = [
     requiredAnyCapabilities: ["portal.people", "portal.members", "portal.org_structure", "portal.org_admin"],
     children: [
       {
-        name: "Members",
+        name: "Staff access",
         path: "/portal/members",
         iconKey: "Users",
-        description: "Employee records and profiles",
+        description: "Workspace accounts and invitations",
         requiredAnyCapabilities: ["portal.people", "portal.members"],
       },
       {
@@ -146,15 +146,6 @@ export const PORTAL_NAV_CONFIG: PortalNavConfig[] = [
         iconKey: "Leave",
         description: "Leave requests & approvals",
         requiredAnyCapabilities: ["portal.leave"],
-      },
-      // ✅ Fix Payroll to match your folder:
-      // C:\...\src\app\portal\time\payroll\*
-      {
-        name: "Payroll",
-        path: "/portal/time/payroll",
-        iconKey: "DollarSign",
-        description: "Payroll processing and approvals",
-        requiredAnyCapabilities: ["portal.payroll"],
       },
     ],
   },

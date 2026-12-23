@@ -117,16 +117,16 @@ export default function ManagerLeaveRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="portal-module-heading flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="rounded-2xl border bg-slate-50 p-2 text-slate-700">
               <FileClock className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">Manager Leave Requests</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Team leave requests</h1>
           </div>
           <p className="text-sm text-slate-600">
-            Review leave requests submitted across employees in your management scope.
+            Review your team’s time off requests.
           </p>
         </div>
 

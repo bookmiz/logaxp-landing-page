@@ -2,14 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+
 import * as Dialog from "@radix-ui/react-dialog";
 import {
+  Network, ClipboardCheck, IdCard, CalendarCheck, ListChecks, FolderKanban, KeyRound, Building2,
   BadgeDollarSign,
   BarChart3,
   CalendarDays,
   ChevronDown,
-  ChevronRight,
+  Timer, CalendarRange, ListTodo, KanbanSquare, GitBranch, Receipt, Layers, BriefcaseBusiness, Settings2,
+  CalendarClock, ChartNoAxesCombined, LayoutTemplate, ContactRound, Fingerprint, ChartPie,
   X,
   Clock3,
   FileText,
@@ -30,13 +32,11 @@ import type { AuthMembership } from "@/logaxp/lib/auth/auth.types";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
 
 type NavbarProps = {
-  activeLink: string;
   setActiveLink: (link: string) => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   mobileOpen?: boolean;
   onMobileClose?: () => void;
-  onNavigate?: () => void;
 };
 
 type VisibleChild = PortalChildNavConfig;
@@ -44,7 +44,7 @@ type VisibleNavItem = Omit<PortalNavConfig, "children"> & {
   children: VisibleChild[];
 };
 
-type IconComponent = React.ComponentType<{ className?: string }>;
+type IconComponent = typeof Users;
 
 const KNOWN_PORTAL_ROUTES = new Set([
   "/portal",
@@ -157,11 +157,6 @@ function canSeeNavItem(item: PortalNavConfig | PortalChildNavConfig, membership:
   return hasAnyCapability(membership, item.requiredAnyCapabilities);
 }
 
-function iconFor(iconKey?: PortalNavIconKey, className = "h-4 w-4") {
-  const Icon = iconKey ? ICONS[iconKey] : FileText;
-  return <Icon className={className} strokeWidth={2.1} />;
-}
-
 function buildVisibleNav(membership: AuthMembership | null): VisibleNavItem[] {
   return PORTAL_NAV_CONFIG.map((item) => {
     const children = (item.children ?? []).filter((child) => canSeeNavItem(child, membership) && routeExists(child.path));
@@ -172,18 +167,19 @@ function buildVisibleNav(membership: AuthMembership | null): VisibleNavItem[] {
   });
 }
 
-function findActiveLabel(pathname: string, items: VisibleNavItem[]) {
-  const allItems = items.flatMap((item) => [item, ...item.children]);
-  const match = allItems
-    .filter((item) => isActivePath(pathname, item.path))
-    .sort((a, b) => b.path.length - a.path.length)[0];
-
-  return match?.name ?? "Dashboard";
+// Resolve once across all visible destinations. A section can share its overview URL.
+function currentDestination(pathname: string, items: VisibleNavItem[]) {
+  return items.flatMap(group =>
+    (group.children.length ? group.children : [group]).map(page => ({ group, page }))
+  ).filter(({page}) => isActivePath(pathname, page.path))
+   .sort((a,b) => b.page.path.length - a.page.path.length)[0];
 }
 
-function getActiveGroupNames(pathname: string, items: VisibleNavItem[]) {
-  return items.filter((item) => isActivePath(pathname, item.path) || item.children.some((child) => isActivePath(pathname, child.path))).map((item) => item.name);
-}
+const sectionIcons: Record<string, IconComponent> = {
+  Dashboard: LayoutDashboard, People: Users, "Time & Leave": CalendarClock,
+  Scheduling: CalendarDays, Payroll: BadgeDollarSign, Work: BriefcaseBusiness,
+  Manager: UserCog, Admin: Settings2,
+};
 
 function TopNavButton({
   item,
@@ -199,6 +195,7 @@ function TopNavButton({
   onClick: () => void;
 }) {
   const hasChildren = item.children.length > 0;
+  const Icon = sectionIcons[item.name] ?? ICONS[item.iconKey ?? "FileText"];
 
   return (
     <button
@@ -209,8 +206,9 @@ function TopNavButton({
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9bd80f]/35",
         active ? "is-active" : "hover:bg-lime-50"
       )}
-      aria-label={collapsed ? item.name : undefined}
-      aria-expanded={hasChildren && !collapsed ? open : undefined}
+      aria-label={item.name}
+      aria-current={active ? "page" : undefined}
+      aria-expanded={hasChildren ? !collapsed && open : undefined}
       title={collapsed ? item.name : undefined}
     >
       <span
@@ -219,22 +217,30 @@ function TopNavButton({
           active ? "text-[#25422f]" : "text-[#53715e]"
         )}
       >
-        {iconFor(item.iconKey)}
+        <Icon size={18} strokeWidth={1.85} aria-hidden/>
       </span>
 
       {!collapsed && (
         <>
           <span className="min-w-0 flex-1 text-[13px] font-medium">{item.name}</span>
-          {hasChildren ? (
-            <ChevronDown className={cx("h-4 w-4 shrink-0 transition", open ? "rotate-180" : "rotate-0")} />
-          ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 opacity-35 transition group-hover:translate-x-0.5 group-hover:opacity-80" />
-          )}
+          {hasChildren && <ChevronDown size={15} className={cx("shrink-0 transition-transform", open && "rotate-180")} aria-hidden/>}
         </>
       )}
     </button>
   );
 }
+
+const childIcons: Record<string,IconComponent> = {
+  "/portal":LayoutDashboard, "/portal/analytics":ChartNoAxesCombined, "/portal/reports":ChartPie,
+  "/portal/time-attendance":Timer, "/portal/schedule":CalendarRange, "/portal/schedule/templates":LayoutTemplate,
+  "/portal/schedule/shifts":Clock3, "/portal/schedule/me":ContactRound, "/portal/time/payroll":Receipt,
+  "/portal/boards":KanbanSquare, "/portal/workflows":GitBranch, "/portal/work-items":ListTodo,
+  "/portal/backlog":Layers, "/portal/settings/security/change-password":Fingerprint,
+  "/portal/employees":IdCard, "/portal/members":UserCog, "/portal/org-structure":Network,
+  "/portal/onboarding":ClipboardCheck, "/portal/schedule/availability":CalendarCheck,
+  "/portal/time/payroll/approvals":ListChecks, "/portal/projects":FolderKanban,
+  "/portal/api-keys":KeyRound, "/portal/domains":Globe2, "/portal/settings":Building2
+};
 
 function ChildNavButton({
   child,
@@ -245,18 +251,19 @@ function ChildNavButton({
   active: boolean;
   onClick: () => void;
 }) {
+  const Icon=childIcons[child.path] ?? (child.iconKey ? ICONS[child.iconKey] : FileText);
   return (
     <button
       type="button"
+      aria-current={active?"page":undefined}
       onClick={onClick}
       className={cx(
-        "portal-nav-child group ml-[22px] flex w-[calc(100%-22px)] items-center gap-3 rounded-md px-3 py-2 text-left transition",
+        "portal-nav-child group flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition",
         active ? "is-active" : "hover:bg-lime-50"
       )}
     >
-      <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-[#9bd80f]" : "bg-slate-300 group-hover:bg-[#9bd80f]")} />
+      <Icon className="h-4 w-4 shrink-0" aria-hidden/>
       <span className="min-w-0 flex-1 truncate text-[12px] font-normal">{child.name}</span>
-      {child.iconKey ? <span className="opacity-55">{iconFor(child.iconKey, "h-3.5 w-3.5")}</span> : null}
     </button>
   );
 }
@@ -266,20 +273,19 @@ function SidebarShell({ children, collapsed }: { children: React.ReactNode; coll
 }
 
 export default function Navbar({
-  activeLink,
   setActiveLink,
   collapsed = false,
   onToggleCollapse,
   mobileOpen,
   onMobileClose,
-  onNavigate,
 }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const tenantName = useAuthStore(state => state.tenant?.name);
   const user = useAuthStore((state) => state.user);
   const membership = useAuthStore((state) => state.membership);
   const { logout: signOut } = useAuth();
-  const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<string | null | undefined>(undefined);
 
 
   // Mirror the API PermissionGuard only for navigation in an active workspace.
@@ -295,41 +301,28 @@ export default function Navbar({
   }, [membership, siteAccess]);
   const items = useMemo(() => buildVisibleNav(navigationMembership), [navigationMembership]);
 
-  useEffect(() => {
-    const next = findActiveLabel(pathname, items);
-    if (next !== activeLink) setActiveLink(next);
-
-    const activeGroups = getActiveGroupNames(pathname, items);
-    if (activeGroups.length) {
-      setOpenGroups((current) => Array.from(new Set([...current, ...activeGroups])));
-    }
-  }, [activeLink, items, pathname, setActiveLink]);
+  const current = currentDestination(pathname, items);
+  const label = current?.page.name === "Overview" && current.group.name !== "Dashboard"
+    ? current.group.name : current?.page.name ?? "Workspace";
+  const openGroup = expanded === undefined ? current?.group.name : expanded;
 
   useEffect(() => {
-    if (!openGroups.length && items.length) {
-      setOpenGroups(getActiveGroupNames(pathname, items));
-    }
-  }, [items, openGroups.length, pathname]);
+    if (mobileOpen === undefined) setActiveLink(label);
+  }, [label, mobileOpen, setActiveLink]);
 
-  const go = (path: string, name: string) => {
-    setActiveLink(name);
-    router.push(path);
-    onNavigate?.();
+  // Follow route changes, but never undo an explicit close on the current page.
+  useEffect(() => { setExpanded(undefined); }, [pathname, mobileOpen, tenantName]);
+
+  function visit(path: string) {
+    if (path !== pathname) router.push(path);
     onMobileClose?.();
-  };
+  }
 
-  const toggleGroupAndNavigate = (item: VisibleNavItem) => {
-    if (collapsed && item.children.length) {
-      onToggleCollapse?.();
-      setOpenGroups([item.name]);
-      return;
-    }
-    setOpenGroups((current) =>
-      current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name]
-    );
-    const destination = canSeeNavItem(item, navigationMembership) ? item : item.children[0];
-    if (destination) go(destination.path, destination.name);
-  };
+  function toggleGroup(item: VisibleNavItem) {
+    if (!item.children.length) return visit(item.path);
+    if (collapsed) onToggleCollapse?.();
+    setExpanded(!collapsed && openGroup === item.name ? null : item.name);
+  }
 
   const logout = () => {
     void signOut().catch(() => undefined);
@@ -346,7 +339,7 @@ export default function Navbar({
       .join("")
       .toUpperCase()
       .slice(0, 2) || "LX";
-  const tenantName = useAuthStore(state => state.tenant?.name);
+
   const memberLabel = getMembershipLabel(membership);
 
   const SidebarContent = (
@@ -368,11 +361,11 @@ export default function Navbar({
         <div className="mt-4 h-px w-full bg-slate-100" />
       </div>
 
-      <div className="portal-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <nav aria-label="Workspace" className="portal-nav-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         <div className="space-y-1.5">
           {items.map((item) => {
-            const groupOpen = openGroups.includes(item.name);
-            const groupActive = isActivePath(pathname, item.path) || item.children.some((child) => isActivePath(pathname, child.path));
+            const groupOpen = !collapsed && openGroup === item.name && item.children.length > 0;
+            const groupActive = current?.group === item && !groupOpen;
 
             return (
               <div key={item.name}>
@@ -381,36 +374,26 @@ export default function Navbar({
                   active={groupActive}
                   collapsed={collapsed}
                   open={groupOpen}
-                  onClick={() => toggleGroupAndNavigate(item)}
+                  onClick={() => toggleGroup(item)}
                 />
 
-                <AnimatePresence initial={false}>
-                  {!collapsed && groupOpen && item.children.length > 0 ? (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                      className="overflow-hidden"
-                    >
-                      <div className="space-y-1 pb-1.5 pt-1.5">
-                        {item.children.map((child) => (
-                          <ChildNavButton
-                            key={`${item.name}-${child.path}`}
-                            child={child}
-                            active={isActivePath(pathname, child.path)}
-                            onClick={() => go(child.path, child.name)}
-                          />
-                        ))}
-                      </div>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                {groupOpen && (
+                  <div className="portal-nav-children">
+                    {item.children.map(child => (
+                      <ChildNavButton
+                        key={child.path}
+                        child={child}
+                        active={current?.page === child}
+                        onClick={() => visit(child.path)}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
-      </div>
+      </nav>
 
       <div className={cx("portal-sidebar-account", collapsed && "is-collapsed")}>
         <div className={cx("flex items-center gap-2", collapsed && "flex-col")}>
@@ -440,7 +423,7 @@ export default function Navbar({
   );
 
   if (mobileOpen === undefined) {
-    return <aside className={cx("h-full", collapsed ? "w-[72px]" : "w-[224px]")}>{SidebarContent}</aside>;
+    return <aside className="h-full">{SidebarContent}</aside>;
   }
 
  return <Dialog.Root open={mobileOpen} onOpenChange={open => {if(!open) onMobileClose?.();}}><Dialog.Portal><Dialog.Overlay className="portal-drawer-overlay"/><Dialog.Content className="portal-mobile-drawer" aria-describedby={undefined} onCloseAutoFocus={event=>{event.preventDefault();document.getElementById("portal-menu-trigger")?.focus();}}><Dialog.Title className="sr-only">Workspace navigation</Dialog.Title><Dialog.Close className="portal-drawer-close" aria-label="Close sidebar"><X size={19}/></Dialog.Close>{SidebarContent}</Dialog.Content></Dialog.Portal></Dialog.Root>;

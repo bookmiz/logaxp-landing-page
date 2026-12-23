@@ -1,11 +1,9 @@
 import Blog from "../sections/Blog";
 import { Process, Work } from "./Work";
 
-import { ArrowDown, ArrowUpRight, Plus, Layers, CodeXml, ShieldCheck, Cloud, ShoppingBag, Users, Smartphone, AudioLines, Aperture, CalendarDays, Send, Boxes, Workflow } from "lucide-react";
-import projects from "../utils/content/projects";
+import { ArrowDown, ArrowUpRight, Plus, Layers, CodeXml, ShieldCheck, Cloud, ShoppingBag, Users, Smartphone } from "lucide-react";
 
 import { Products, People } from "./Showcase";
-import ProductStrip from "./ProductStrip";
 import Orbit from "./Orbit";
 import s from "./home.module.css";
 
@@ -19,15 +17,6 @@ const services = [
   [Users, "HR & people operations", "Bring employee records, leave requests and performance reviews together in a shared HR workspace."],
 ] as const;
 
-const marks = [[0,Send],[1,AudioLines],[2,Aperture],[3,CalendarDays],[6,Boxes],[8,Workflow]] as const;
-function productLinks(repeat: boolean) {
-  return marks.map(([i, Icon]) => (
-    <a href={projects[i].link} key={i} tabIndex={repeat ? -1 : undefined}>
-      <Icon/>{projects[i].title}
-    </a>
-  ));
-}
-
 export default function Home() {
   return <main>
       <section className={s.centerHero}>
@@ -40,10 +29,9 @@ export default function Home() {
               <a className={s.secondary} href="#projects">See our products <ArrowDown/></a>
             </div>
           </div>
-          <Orbit/>
         </div>
+        <Orbit/>
       </section>
-      <ProductStrip repeat={productLinks(true)}>{productLinks(false)}</ProductStrip>
       <Products/>
       <Work/>
       <section className={s.services} id="services">

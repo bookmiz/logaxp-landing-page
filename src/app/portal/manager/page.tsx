@@ -43,6 +43,11 @@ function unwrapData<T>(value: unknown): T {
   return ((value as { data?: T })?.data ?? value) as T;
 }
 
+function scopeList<T>(value:unknown):T[] {
+  const data=unwrapData<T[] | {items?:T[]}>(value);
+  return Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
+}
+
 function fullName(v?: {
   firstName?: string;
   lastName?: string;
@@ -231,9 +236,9 @@ export default function ManagerHomePage() {
 
       setProfile(unwrapData<ManagerEmployeeMini>(profileRes));
       setSummary(unwrapData<ManagedScopeSummary>(summaryRes));
-      setOrgUnits(unwrapData<ManagerOrgUnit[]>(orgUnitsRes) ?? []);
-      setLocations(unwrapData<ManagerLocation[]>(locationsRes) ?? []);
-      setCostCenters(unwrapData<ManagerCostCenter[]>(costCentersRes) ?? []);
+      setOrgUnits(scopeList<ManagerOrgUnit>(orgUnitsRes));
+      setLocations(scopeList<ManagerLocation>(locationsRes));
+      setCostCenters(scopeList<ManagerCostCenter>(costCentersRes));
       setTeam((unwrapData<{ items: ManagerTeamListItem[] }>(teamRes)?.items ?? []) as ManagerTeamListItem[]);
     } catch {
       toast.error("Failed to load manager dashboard");

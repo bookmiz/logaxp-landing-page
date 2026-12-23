@@ -16,6 +16,7 @@ export const adminNavigation = [
   { name: "Article studio", href: "/site-admin/articles", icon: Newspaper },
   { name: "Publishing", href: "/site-admin/showcases", icon: Layers3 }] },
  { label: "Administration", items: [
+  { name: "LogaXP staff", href: "/site-admin/staff", icon: Users },
   { name: "Security", href: "/site-admin/security", icon: ShieldCheck },
   { name: "Audit trail", href: "/site-admin/audit", icon: History }] },
 ];

@@ -33,7 +33,7 @@ function Shell({
 }) {
   return (
     <div className="space-y-5 p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="portal-module-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
             <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />

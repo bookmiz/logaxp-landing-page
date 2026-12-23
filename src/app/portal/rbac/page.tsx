@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Shield } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useAuthStore } from "@/logaxp/stores/useAuthStore";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
+import { Card, CardContent, } from "@/logaxp/components/ui/card";
 import { EmptyState } from "@/logaxp/components/ui/empty-state";
 import { TenantRolesPermissionsPanel } from "@/logaxp/components/site-admin/tenants/advanced/TenantRolesPermissionsPanel";
 
@@ -50,18 +50,11 @@ export default function TenantPortalRbacPage() {
 
   return (
     <div className="space-y-4 p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Roles & Permissions
-          </CardTitle>
-          <CardDescription>
-            Manage RBAC roles, permissions catalog, and member role assignments for{" "}
-            <strong>{tenant.name ?? tenant.id}</strong>.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <header className="portal-module-heading space-y-2">
+        <span className="text-xs font-semibold">{tenant.name ?? tenant.id}</span>
+        <h1>Roles and permissions</h1>
+        <p>Choose what each role can access and assign roles to your team.</p>
+      </header>
 
       <TenantRolesPermissionsPanel tenantId={tenant.id} />
     </div>

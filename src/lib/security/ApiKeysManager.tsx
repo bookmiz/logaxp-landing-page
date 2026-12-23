@@ -50,7 +50,8 @@ export function ApiKeysManager() {
     };
   }, [refetch]);
 
-  const keys = data ?? [];
+  const malformed = data != null && !Array.isArray(data);
+  const keys = React.useMemo(() => Array.isArray(data) ? data : [], [data]);
 
   const counts = React.useMemo(() => {
     let active = 0;
@@ -89,7 +90,7 @@ export function ApiKeysManager() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               leftIcon={<Search className="h-4 w-4" />}
-              hint="Type to filter keys (server-side)."
+              hint="Search by key name."
             />
           </div>
 
@@ -102,13 +103,13 @@ export function ApiKeysManager() {
         </CardContent>
       </Card>
 
-      {isError ? (
+      {isError || malformed ? (
         <Card className="rounded-2xl border border-rose-200 bg-rose-50 dark:border-rose-900/40 dark:bg-rose-950/30">
           <CardContent className="flex items-start gap-3 p-4 text-sm text-rose-800 dark:text-rose-200">
             <ShieldAlert className="h-5 w-5" />
             <div className="space-y-1">
               <div className="font-medium">Failed to load API keys</div>
-              <div className="text-xs opacity-80">Check permissions (api_keys.read) and try again.</div>
+              <div className="text-xs opacity-80">Refresh the list or ask your workspace owner to check your access.</div>
             </div>
             <div className="ml-auto">
               <Button variant="outline" onClick={() => void refetch()}>

@@ -380,7 +380,7 @@ export function EmployeeAccessManager({ employeeId }: { employeeId: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="portal-module-heading flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <Button
             variant="ghost"
@@ -392,10 +392,10 @@ export function EmployeeAccessManager({ employeeId }: { employeeId: string }) {
           </Button>
 
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            Employee Access Management
+            Sign-in access
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Provision, control, and audit login access for this employee.
+            Manage this employee’s account and review access history.
           </p>
         </div>
 

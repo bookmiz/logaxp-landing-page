@@ -86,7 +86,7 @@ export default function TimesheetDetailPage() {
   return (
     <TimeShell
       title="Timesheet Detail"
-      subtitle="Audit-friendly view of a single timesheet."
+      subtitle="Check recorded hours and approval history."
       pill="Time • Payroll • Timesheets"
       actions={
         <>

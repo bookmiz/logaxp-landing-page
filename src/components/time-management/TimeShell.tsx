@@ -45,7 +45,7 @@ export function TimeShell({
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Left: Title + Pill + Subtitle */}
             <div className="space-y-2 max-w-3xl">
-              <Badge
+              {pill && <Badge
                 variant="outline"
                 className="inline-flex items-center gap-2 rounded-full border-primary/30 bg-primary/5 px-2 py-1 text-[10px] font-medium text-primary shadow-sm backdrop-blur-sm"
               >
@@ -54,7 +54,7 @@ export function TimeShell({
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary"></span>
                 </span>
                 {pill}
-              </Badge>
+              </Badge>}
 
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                 {title}
