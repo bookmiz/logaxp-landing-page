@@ -4,9 +4,9 @@ import * as React from "react";
 import {
   Search,
   Shield,
-  UserX,
+  ChevronRight,
   UserCheck,
-  Trash2,
+  PauseCircle, Archive, Crown,
   RefreshCcw,
   UserPlus,
   Mail,
@@ -16,7 +16,7 @@ import { useTenants } from "@/logaxp/hooks/useTenants";
 import type { InviteMemberInput, Membership, Role } from "@/logaxp/lib/tenants/tenant.types";
 import { toast } from "@/logaxp/components/ui/toast";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
+import { Card, CardContent } from "@/logaxp/components/ui/card";
 import { Input } from "@/logaxp/components/ui/input";
 import { Button } from "@/logaxp/components/ui/button";
 import { Badge } from "@/logaxp/components/ui/badge";
@@ -131,22 +131,27 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
     void load();
   }, [load]);
 
+  const [filter,setFilter] = React.useState("total");
+  const [selected,setSelected] = React.useState<string>();
+  const member = rows.find(m => m.id === selected);
+  const [pending,setPending] = React.useState<"activate"|"suspend"|"remove"|null>(null);
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
+
 
     return rows.filter((m) => {
+      if (filter === "owners" ? !m.isOwner : filter !== "total" && m.status.toLowerCase() !== filter) return false;
       const email = m.user?.email?.toLowerCase() ?? "";
       const status = (m.status ?? "").toLowerCase();
       const title = (m.title ?? "").toLowerCase();
       const roleKeys = (m.roles ?? []).map((r) => r.role?.key?.toLowerCase() ?? "").join(" ");
       return email.includes(q) || status.includes(q) || title.includes(q) || roleKeys.includes(q);
     });
-  }, [rows, search]);
+  }, [rows, search, filter]);
 
   React.useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, filter]);
 
   const counts = React.useMemo(() => {
     return rows.reduce(
@@ -177,6 +182,7 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
 
   const doAction = async (row: Membership, action: "activate" | "suspend" | "remove") => {
     try {
+      if (busyId || !canManage || (row.isOwner && action !== "activate")) return;
       setBusyId(row.id);
 
       if (action === "activate") {
@@ -197,7 +203,7 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
       console.error(e);
       toast.error(`Failed to ${action} membership`);
     } finally {
-      setBusyId(null);
+      setBusyId(null); setPending(null); setSelected(undefined);
     }
   };
 
@@ -256,75 +262,37 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
 
   return (
     <div className="space-y-4">
-      {/* Header / controls */}
-      <Card className="border-slate-200/80 dark:border-slate-800">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                Tenant Members
-              </CardTitle>
-              <CardDescription>
-                Manage memberships, invitations, roles visibility, and account status for this tenant.
-              </CardDescription>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => void load()} loading={loading}>
-                {!loading ? <RefreshCcw className="h-4 w-4" /> : null}
-                Refresh
-              </Button>
-              {showInvite && <Button onClick={() => void openInviteDialog()}>
-                <UserPlus className="h-4 w-4" />
-                Invite Member
-              </Button>}
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {/* Summary chips */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Total</div>
-              <div className="mt-1 text-lg font-semibold">{counts.total}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Active</div>
-              <div className="mt-1 text-lg font-semibold">{counts.active}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Invited</div>
-              <div className="mt-1 text-lg font-semibold">{counts.invited}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Suspended</div>
-              <div className="mt-1 text-lg font-semibold">{counts.suspended}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Removed</div>
-              <div className="mt-1 text-lg font-semibold">{counts.removed}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Owners</div>
-              <div className="mt-1 text-lg font-semibold">{counts.owners}</div>
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="w-full sm:max-w-md">
-            <Input
-              placeholder="Search email, title, role, status..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              leftIcon={<Search className="h-4 w-4" />}
-            />
-          </div>
-
-        </CardContent>
-      </Card>
-
+      <div className="sa-directory">
+        <div className="sa-counts" role="group" aria-label="Filter members">
+          {([["total","All members",Users],["active","Active",UserCheck],["invited","Invited",Mail],["suspended","Suspended",PauseCircle],["removed","Removed",Archive],["owners","Owners",Crown]] as const).map(([key,label,Icon]) =>
+            <button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>
+              <Icon size={17}/><span>{label}</span><strong>{loading?"…":counts[key]}</strong>
+            </button>)}
+        </div>
+        <div className="sa-tools">
+          <div><Input aria-label="Search members" placeholder="Search email, title or role" value={search} onChange={e=>setSearch(e.target.value)} leftIcon={<Search size={16}/>}/></div>
+          <Button variant="outline" aria-label="Refresh members" title="Refresh members" onClick={()=>void load()} loading={loading}><RefreshCcw size={16}/></Button>
+          {showInvite && <Button className="sa-primary" onClick={()=>void openInviteDialog()}><UserPlus size={16}/>Invite member</Button>}
+        </div>
+      </div>
+      <Dialog open={!!member} onOpenChange={open=>{if(!open && !busyId){setSelected(undefined);setPending(null)}}}>
+        {member && <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>{pending ? "Confirm access change" : "Member details"}</DialogTitle>
+            <DialogDescription className="break-all">{member.user?.email ?? member.userId}</DialogDescription></DialogHeader>
+          {pending ? <p>Do you want to {pending} this membership? {pending==="activate"?"This restores workspace access.":"This ends access to this workspace."}</p> :
+          <dl className="grid grid-cols-[auto_1fr] gap-3 text-sm">
+            {Object.entries({"Membership ID":member.id,Status:member.status,Owner:member.isOwner?"Yes":"No",Title:member.title,Roles:member.roles?.map(r=>r.role?.key??r.roleId).join(", "),Invited:formatDateTime(member.invitedAt),Joined:formatDateTime(member.joinedAt)}).map(([key,value])=><React.Fragment key={key}><dt className="text-slate-500">{key}</dt><dd className="break-all">{value||"—"}</dd></React.Fragment>)}
+          </dl>}
+          <DialogFooter>
+            {pending ? <><Button variant="outline" disabled={!!busyId} onClick={()=>setPending(null)}>Cancel</Button><Button variant={pending==="activate"?"default":"destructive"} loading={!!busyId} onClick={()=>void doAction(member,pending)}>Confirm {pending}</Button></> :
+            canManage && member.status!=="REMOVED" && <>
+              {!member.isOwner && <Button variant="outline" className="text-red-700" onClick={()=>setPending("remove")}>Remove</Button>}
+              {member.status!=="ACTIVE" ? <Button onClick={()=>setPending("activate")}>Activate</Button> : !member.isOwner && <Button variant="outline" onClick={()=>setPending("suspend")}>Suspend</Button>}
+            </>}
+          </DialogFooter>
+        </DialogContent>}
+      </Dialog>
       {/* Empty state */}
       {filtered.length === 0 && !loading ? (
         <Card className="border-dashed">
@@ -344,8 +312,8 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
                     Invite first member
                   </Button>
                 ) : (
-                  <Button variant="outline" onClick={() => setSearch("")}>
-                    Clear search
+                  <Button variant="outline" onClick={() => {setSearch("");setFilter("total")}}>
+                    Clear filters
                   </Button>
                 )
               }
@@ -354,129 +322,26 @@ export function TenantMembersTable({ tenantId, showInvite = true, canManage = tr
         </Card>
       ) : (
         <>
-          <TableWrapper>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>User</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Owner</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Roles</TableHead>
-                  <TableHead>Invited</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
 
+          <TableWrapper className="sa-directory">
+            <Table className="sa-members">
+              <TableHeader><TableRow>{["Member","Roles","Status","Joined","Details"].map(label=><TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
               <TableBody>
-                {loading
-                  ? Array.from({ length: 6 }).map((_, i) => (
-                      <TableRow key={`s-${i}`}>
-                        <TableCell colSpan={8}>
-                          <div className="h-10 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-900" />
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  : paged.map((row) => {
-                      const isBusy = busyId === row.id;
-                      const isOwner = !!row.isOwner;
-                      const roleCount = row.roles?.length ?? 0;
-
-                      return (
-                        <TableRow key={row.id}>
-                          <TableCell>
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="truncate font-medium">
-                                {row.user?.email ?? row.userId}
-                              </div>
-                              <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                                {row.id}
-                              </div>
-                            </div>
-                          </TableCell>
-
-                          <TableCell>
-                            <Badge variant={statusBadgeVariant(row.status)}>{row.status}</Badge>
-                          </TableCell>
-
-                          <TableCell>
-                            {isOwner ? (
-                              <Badge variant="default">Owner</Badge>
-                            ) : (
-                              <Badge variant="muted">No</Badge>
-                            )}
-                          </TableCell>
-
-                          <TableCell>{row.title ?? "—"}</TableCell>
-
-                          <TableCell>
-                            <div className="flex max-w-[360px] flex-wrap gap-1">
-                              {roleCount > 0 ? (
-                                row.roles!.map((r) => (
-                                  <Badge key={r.id} variant="muted" className="font-mono">
-                                    {r.role?.key ?? r.roleId}
-                                  </Badge>
-                                ))
-                              ) : (
-                                <span className="text-sm text-slate-500 dark:text-slate-400">—</span>
-                              )}
-                            </div>
-                          </TableCell>
-
-                          <TableCell>{formatDateTime(row.invitedAt)}</TableCell>
-                          <TableCell>{formatDateTime(row.joinedAt)}</TableCell>
-
-                          <TableCell>
-                            {canManage && <div className="flex flex-wrap justify-end gap-2">
-                              {row.status !== "ACTIVE" && row.status !== "REMOVED" ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => void doAction(row, "activate")}
-                                  loading={isBusy}
-                                >
-                                  <UserCheck className="h-4 w-4" />
-                                  Activate
-                                </Button>
-                              ) : null}
-
-                              {row.status === "ACTIVE" ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => void doAction(row, "suspend")}
-                                  loading={isBusy}
-                                  disabled={isOwner}
-                                  title={isOwner ? "Owner membership cannot be suspended here" : undefined}
-                                >
-                                  <UserX className="h-4 w-4" />
-                                  Suspend
-                                </Button>
-                              ) : null}
-
-                              {row.status !== "REMOVED" ? (
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => void doAction(row, "remove")}
-                                  loading={isBusy}
-                                  disabled={isOwner}
-                                  title={isOwner ? "Owner membership cannot be removed here" : undefined}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                  Remove
-                                </Button>
-                              ) : null}
-                            </div>}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                {loading ? <TableRow><TableCell colSpan={5}>Loading members…</TableCell></TableRow> :
+                paged.map(row=>{
+                  const email=row.user?.email??row.userId;
+                  return <TableRow key={row.id}>
+                    <TableCell><div className="sa-identity"><span aria-hidden>{email.slice(0,1).toUpperCase()}</span>
+                      <div><button onClick={()=>setSelected(row.id)}>{email}</button><small>{[row.isOwner?"Owner":"",row.title].filter(Boolean).join(" · ")}</small></div></div></TableCell>
+                    <TableCell><div className="sa-roles">{row.roles?.length?row.roles.map(r=><span key={r.id} title={r.role?.key}>{r.role?.key?.replace(/[._]/g," ")??r.roleId}</span>):"No roles"}</div></TableCell>
+                    <TableCell><Badge variant={statusBadgeVariant(row.status)} className="capitalize">{row.status.toLowerCase()}</Badge></TableCell>
+                    <TableCell>{row.joinedAt ? new Date(row.joinedAt).toLocaleDateString(undefined,{dateStyle:"medium"}):"—"}</TableCell>
+                    <TableCell><button className="sa-open" aria-label={"View details for "+email} onClick={()=>setSelected(row.id)}><ChevronRight size={17}/></button></TableCell>
+                  </TableRow>
+                })}
               </TableBody>
             </Table>
           </TableWrapper>
-
           {filtered.length > pageSize ? (
             <Pagination
               currentPage={currentPage}

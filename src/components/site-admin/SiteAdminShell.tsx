@@ -19,6 +19,14 @@ export default function SiteAdminShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  React.useEffect(() => {
+    try { setCollapsed(localStorage.getItem("admin-rail") === "compact") } catch {}
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const close = () => { if (desktop.matches) setMobileOpen(false) }
+    desktop.addEventListener("change",close)
+    return () => desktop.removeEventListener("change",close)
+  }, [])
+
   return (
     <div className="admin-console">
       {/* IMPORTANT: items-stretch ensures sidebar stretches with main content */}
@@ -30,7 +38,7 @@ export default function SiteAdminShell({
             activeLink={activeLink}
             setActiveLink={setActiveLink}
             collapsed={collapsed}
-            onToggleCollapse={() => setCollapsed((v) => !v)}
+            onToggleCollapse={() => { setCollapsed(!collapsed); try { localStorage.setItem("admin-rail",collapsed?"full":"compact") } catch {} }}
           />
         </div>
 

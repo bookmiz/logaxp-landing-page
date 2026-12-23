@@ -218,7 +218,7 @@ function StatCard({
   meta?: string;
 }) {
   return (
-    <div className="rounded-xl border border-black/10 bg-gradient-to-b from-white to-neutral-50/80 p-4 shadow-[0_14px_35px_-20px_rgba(0,0,0,0.18)] dark:border-white/10 dark:from-white/[0.05] dark:to-white/[0.02] dark:shadow-none">
+    <div className="sa-stat rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-white/45">
@@ -804,9 +804,7 @@ export default function SiteAdminUsersWorkspace({
       <section className="admin-page-heading">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-neutral-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-white/55">
-              <Shield className="h-3.5 w-3.5" />
-              Accounts & access
+            <div className="admin-kicker">Platform / Access
             </div>
 
             <h1 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
@@ -851,7 +849,7 @@ export default function SiteAdminUsersWorkspace({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard
           label="Total in View"
           value={String(topStats.total)}
@@ -886,11 +884,11 @@ export default function SiteAdminUsersWorkspace({
 
       <SectionCard
         title="User Directory"
-        subtitle="Live user management across the platform"
+        subtitle="Select a person to review their account and access."
         right={
           <div className="inline-flex rounded-2xl border border-black/10 bg-black/[0.03] p-1 dark:border-white/10 dark:bg-white/[0.04]">
             <button
-              type="button"
+              type="button" aria-pressed={tab === "all"}
               onClick={() => {
                 setTab("all");
                 setPage(1);
@@ -902,10 +900,10 @@ export default function SiteAdminUsersWorkspace({
                   : "text-neutral-600 dark:text-white/60",
               )}
             >
-              All Users
+              All users
             </button>
             <button
-              type="button"
+              type="button" aria-pressed={tab === "logged-in"}
               onClick={() => {
                 setTab("logged-in");
                 setPage(1);
@@ -917,13 +915,13 @@ export default function SiteAdminUsersWorkspace({
                   : "text-neutral-600 dark:text-white/60",
               )}
             >
-              Logged In Users
+              Signed in
             </button>
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-6">
-          <div className="xl:col-span-2">
+        <div className="grid gap-3 lg:grid-cols-3">
+          <div className="lg:col-span-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-white/35" />
               <TextInput
@@ -950,6 +948,10 @@ export default function SiteAdminUsersWorkspace({
             ]}
           />
 
+        </div>
+        <details className="sa-filter">
+          <summary>More filters &amp; sorting{(siteAdminFilter || membershipStatusFilter || tenantIdFilter || includeDeleted || sortBy!=="createdAt" || sortOrder!=="desc") ? " · Applied" : ""}</summary>
+          <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <SelectInput
             value={siteAdminFilter}
             onChange={(value) => {
@@ -984,11 +986,11 @@ export default function SiteAdminUsersWorkspace({
               setTenantIdFilter(value);
               setPage(1);
             }}
-            placeholder="Filter by tenantId"
+            placeholder="Tenant ID"
           />
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-5">
+        <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
           <SelectInput
             value={sortBy}
             onChange={(value) => {
@@ -1049,19 +1051,14 @@ export default function SiteAdminUsersWorkspace({
             Reset Filters
           </button>
 
-          <div className="flex items-center justify-end text-[12px] text-neutral-500 dark:text-white/45">
-            {activeListQuery.isFetching ? "Refreshing live data..." : "Live endpoint"}
-          </div>
-        </div>
+          </div></details>
 
         <div className="mt-5 overflow-hidden rounded-[28px] border border-black/10 dark:border-white/10">
           <div className="hidden grid-cols-12 gap-3 border-b border-black/10 bg-black/[0.03] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/40 lg:grid">
-            <div className="col-span-3">User</div>
+            <div className="col-span-4">Person</div>
             <div className="col-span-2">Status</div>
-            <div className="col-span-1">Site Admin</div>
-            <div className="col-span-1">Memberships</div>
-            <div className="col-span-1">Sessions</div>
-            <div className="col-span-2">Last Login</div>
+            <div className="col-span-2">Access</div>
+            <div className="col-span-2">Last sign-in</div>
             <div className="col-span-2">Actions</div>
           </div>
 
@@ -1081,7 +1078,7 @@ export default function SiteAdminUsersWorkspace({
                   key={user.id}
                   className="grid grid-cols-1 gap-3 px-4 py-4 lg:grid-cols-12 lg:items-center"
                 >
-                  <div className="lg:col-span-3">
+                  <div className="lg:col-span-4 [overflow-wrap:anywhere]">
                     <button
                       type="button"
                       onClick={() => openUser(user.id)}
@@ -1107,26 +1104,14 @@ export default function SiteAdminUsersWorkspace({
                     ) : null}
                   </div>
 
-                  <div className="lg:col-span-1">
-                    {user.isSiteAdmin ? (
-                      <Badge label="Yes" tone="sky" />
-                    ) : (
-                      <span className="text-sm text-neutral-500 dark:text-white/45">
-                        No
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                    {user._count.memberships}
-                  </div>
-
-                  <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                    {user.activeSessionsCount}
+                  <div className="lg:col-span-2 text-xs leading-5">
+                    {user.isSiteAdmin && <Badge label="Site admin" tone="sky" />}
+                    <div>Memberships · {user._count.memberships}</div>
+                    <div>Sessions · {user.activeSessionsCount}</div>
                   </div>
 
                   <div className="lg:col-span-2 text-[12px] text-neutral-600 dark:text-white/55">
-                    {formatDateTime(user.lastLoginAt)}
+                    <span className="lg:hidden">Last sign-in · </span>{formatDateTime(user.lastLoginAt)}
                   </div>
 
                   <div className="lg:col-span-2">
@@ -1145,7 +1130,7 @@ export default function SiteAdminUsersWorkspace({
                         className="inline-flex h-9 items-center gap-2 rounded-2xl border border-black/10 bg-white px-3 text-[12px] font-semibold text-neutral-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
                       >
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                        Page
+                        <span className="sr-only">Open account page for {user.email}</span>
                       </Link>
                     </div>
                   </div>

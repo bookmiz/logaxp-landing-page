@@ -205,7 +205,7 @@ export default function TenantManagementPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="admin-page-heading"><div className="admin-kicker">Workspace / Organizations</div><h1>Tenants</h1><p className="mt-2 text-sm text-slate-500">Manage organizations and the people who work in them.</p></div><div>
+      <div className="admin-page-heading"><div className="admin-kicker">Platform / Organizations</div><h1>Tenants</h1><p className="mt-2 text-sm text-slate-500">Manage organizations and the people who work in them.</p></div><div>
           <TenantFiltersBar
             search={search}
             onSearchChange={setSearch}
@@ -280,12 +280,12 @@ export default function TenantManagementPanel() {
                 onDelete={(tenant) => setDeleteTarget(tenant)}
               />
 
-              <Pagination
+              {totalPages>1 && <Pagination
                 currentPage={page}
                 totalPages={totalPages}
                 onPageChange={setCurrentPage}
                 disabled={loading}
-              />
+              />}
             </>
           )}
         </CardContent>

@@ -42,13 +42,13 @@ export function TenantFiltersBar({
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by name, slug, plan, timezone..."
+            placeholder="Search tenants"
             leftIcon={<Search className="h-4 w-4" />}
           />
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="min-w-[170px]">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <div className="min-w-0 sm:min-w-[170px]">
             <Select value={status} onValueChange={(v) => onStatusChange(v as TenantStatusFilter)}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter status" />
@@ -62,7 +62,7 @@ export function TenantFiltersBar({
             </Select>
           </div>
 
-          <div className="min-w-[130px]">
+          <div className="min-w-0 sm:min-w-[130px]">
             <Select
               value={String(pageSize)}
               onValueChange={(v) => onPageSizeChange(Number(v))}

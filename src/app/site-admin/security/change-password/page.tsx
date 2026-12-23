@@ -4,8 +4,8 @@ export default function SiteAdminChangePasswordRoute() {
   return (
     <ChangePasswordPage
       areaLabel="Site Admin"
-      title="Change Password"
-      subtitle="Update your site admin password to secure platform-level access."
+      title="Change password"
+      subtitle="Choose a unique password for your administrator account."
       backHref="/site-admin/security"
       cancelHref="/site-admin/security"
       successRedirectHref="/site-admin/security"

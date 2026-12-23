@@ -9,9 +9,9 @@ import type { TenantAuditEvent, TenantBillingSnapshot } from "./advanced/tenant-
 import { useTenants } from "@/logaxp/hooks/useTenants";
 import { toast } from "@/logaxp/components/ui/toast";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/logaxp/components/ui/tabs";
+import { Tabs, TabsContent } from "@/logaxp/components/ui/tabs";
+import { TenantTabs } from "./TenantTabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
-import { Button } from "@/logaxp/components/ui/button";
 
 import { TenantStatusBadge } from "./TenantStatusBadge";
 import { TenantDomainsManager } from "./advanced/TenantDomainsManager";
@@ -149,46 +149,13 @@ export function TenantDetailsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Page header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
-              <h1 className="text-xl font-semibold">{tenant.name}</h1>
-              <TenantStatusBadge status={tenant.status} />
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600 dark:text-slate-300">
-              <span className="font-mono text-xs">{tenant.id}</span>
-              <span>
-                Slug: <span className="font-mono text-xs">{tenant.slug}</span>
-              </span>
-            </div>
-          </div>
-
-          {/* optional actions */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => onTabChange("settings")}>
-              Settings
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => onTabChange("members")}>
-              Members
-            </Button>
-          </div>
-        </div>
+      <div className="admin-page-heading sa-tenant">
+        <span className="sa-building"><Building2 size={25}/></span>
+        <h1>{tenant.name}</h1><TenantStatusBadge status={tenant.status}/>
+        <span className="text-sm text-slate-600">/{tenant.slug}</span>
       </div>
-
-      {/* Tabs */}
       <Tabs value={tab} onValueChange={(v) => onTabChange(v as TenantDetailsTab)}>
-        <TabsList className="mb-4 flex w-full flex-wrap justify-start">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="domains">Domains</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="members">Members</TabsTrigger>
-          <TabsTrigger value="rbac">RBAC</TabsTrigger>
-          <TabsTrigger value="audit">Audit</TabsTrigger>
-          <TabsTrigger value="billing">Billing</TabsTrigger>
-        </TabsList>
+        <TenantTabs tab={tab} onChange={onTabChange}/>
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -225,9 +192,9 @@ export function TenantDetailsPanel({
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Tenant Summary</CardTitle>
-                <CardDescription>High-level tenant information</CardDescription>
+                <CardDescription>Workspace information</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
+              <CardContent className="space-y-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><span>Tenant ID</span><code>{tenant.id}</code></div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-slate-500 dark:text-slate-400">Created</span>
                   <span className="font-medium">{formatDate(tenant.createdAt)}</span>
@@ -294,7 +261,7 @@ export function TenantDetailsPanel({
 
         <TabsContent value="settings" className="space-y-4">
           <TenantSettingsManager tenant={tenant} onSettingsChange={handleSettingsChange} />
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4">
             <TenantFeatureFlagsEditor
               value={tenant.settings?.featureFlags ?? null}
               loading={savingFlags}
@@ -309,7 +276,7 @@ export function TenantDetailsPanel({
         </TabsContent>
 
         <TabsContent value="members">
-          <TenantMembersTable tenantId={tenant.id} />
+          <TenantMembersTable key={tenant.id} tenantId={tenant.id} />
         </TabsContent>
 
         <TabsContent value="rbac">

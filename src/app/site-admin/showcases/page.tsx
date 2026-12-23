@@ -242,7 +242,7 @@ function SectionTitle({
   return (
     <div className="admin-page-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+        <div className="admin-kicker">Website / Publishing</div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {title}
         </h1>
         {subtitle ? (
@@ -322,8 +322,8 @@ function ShowcaseEditorDialog({
 
       await onSubmit(payload);
       onOpenChange(false);
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to save showcase.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save showcase.");
     }
   };
 
@@ -684,8 +684,8 @@ onDeleteTag: (id: string) => Promise<unknown>;
       }
 
       resetCategoryForm();
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to save category.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save category.");
     }
   };
 
@@ -709,8 +709,8 @@ onDeleteTag: (id: string) => Promise<unknown>;
       }
 
       resetTagForm();
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to save tag.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save tag.");
     }
   };
 
@@ -723,8 +723,8 @@ onDeleteTag: (id: string) => Promise<unknown>;
       await onDeleteCategory(cat.id);
 
       if (editingCategoryId === cat.id) resetCategoryForm();
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to delete category.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete category.");
     }
   };
 
@@ -737,8 +737,8 @@ onDeleteTag: (id: string) => Promise<unknown>;
       await onDeleteTag(tag.id);
 
       if (editingTagId === tag.id) resetTagForm();
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to delete tag.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete tag.");
     }
   };
 
@@ -1051,8 +1051,8 @@ function ShowcaseMediaDialog({
         metadata,
       });
       setForm(createEmptyMediaForm());
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to add media.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to add media.");
     }
   };
 
@@ -1064,8 +1064,8 @@ function ShowcaseMediaDialog({
         sortOrder: Number(sortOrder || 0),
       }));
       await onReorder({ items });
-    } catch (err: any) {
-      setError(err?.message ?? "Unable to reorder media.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to reorder media.");
     }
   };
 
@@ -1636,14 +1636,14 @@ export default function SiteAdminShowcasePage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="rounded-3xl">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="sa-stat rounded-3xl">
           <CardContent className="p-5">
             <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Total</div>
             <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-50">{meta.total ?? 0}</div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl">
+        <Card className="sa-stat rounded-3xl">
           <CardContent className="p-5">
             <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Published</div>
             <div className="mt-2 text-3xl font-semibold text-emerald-700 dark:text-emerald-300">
@@ -1651,7 +1651,7 @@ export default function SiteAdminShowcasePage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl">
+        <Card className="sa-stat rounded-3xl">
           <CardContent className="p-5">
             <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Draft</div>
             <div className="mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-50">
@@ -1659,7 +1659,7 @@ export default function SiteAdminShowcasePage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl">
+        <Card className="sa-stat rounded-3xl">
           <CardContent className="p-5">
             <div className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Featured</div>
             <div className="mt-2 text-3xl font-semibold text-lime-700 dark:text-lime-300">
@@ -1671,7 +1671,7 @@ export default function SiteAdminShowcasePage() {
 
       <Card className="rounded-3xl">
         <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <CardTitle className="text-base">Publish scheduling helper</CardTitle>
+          <CardTitle className="text-base">Publication time</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="datetime-local"

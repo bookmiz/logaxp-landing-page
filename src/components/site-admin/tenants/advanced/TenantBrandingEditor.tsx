@@ -452,7 +452,7 @@ export function TenantBrandingEditor({
               }}
             />
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_320px]">
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
               {/* Drop zone */}
               <div
                 ref={dropRef}
@@ -625,7 +625,7 @@ export function TenantBrandingEditor({
               </div>
 
               {/* Content */}
-              <div className="p-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="p-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
                 <div
                   className="rounded-2xl border bg-white/70 dark:bg-slate-950/40 p-4"
                   style={{ borderColor: `${primary}22` }}

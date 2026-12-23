@@ -314,46 +314,41 @@ export function TenantRolesPermissionsPanel({ tenantId }: { tenantId: string }) 
   return (
     <div className="space-y-4">
       {/* Header / Summary */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="rounded-2xl">
+      <div className="sa-role-counts grid grid-cols-3 gap-3">
+        <Card className="sa-stat rounded-2xl">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Shield className="h-4 w-4" />
               Roles
             </CardTitle>
-            <CardDescription>Available role definitions</CardDescription>
+
           </CardHeader>
           <CardContent className="pt-0 text-2xl font-black">{roles.length}</CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
+        <Card className="sa-stat rounded-2xl">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               <KeyRound className="h-4 w-4" />
               Permissions
             </CardTitle>
-            <CardDescription>Permission keys in catalog</CardDescription>
+
           </CardHeader>
           <CardContent className="pt-0 text-2xl font-black">{permissions.length}</CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
+        <Card className="sa-stat rounded-2xl">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Users className="h-4 w-4" />
-              Memberships
+              Members
             </CardTitle>
-            <CardDescription>Tenant users/invites</CardDescription>
+
           </CardHeader>
           <CardContent className="pt-0 text-2xl font-black">{memberships.length}</CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">RBAC Actions</CardTitle>
-            <CardDescription>Refresh data / seed defaults</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2 pt-0">
+        <div className="col-span-3 flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => void load()} loading={loading}>
               {!loading ? <RefreshCcw className="h-4 w-4" /> : null}
               Refresh
@@ -361,10 +356,9 @@ export function TenantRolesPermissionsPanel({ tenantId }: { tenantId: string }) 
 
             <Button onClick={() => void handleBootstrap()} loading={bootstrapping}>
               <Hammer className="h-4 w-4" />
-              Bootstrap RBAC
+              Set up default roles
             </Button>
-          </CardContent>
-        </Card>
+          </div>
       </div>
 
       {/* Bootstrap hint */}
@@ -393,10 +387,10 @@ export function TenantRolesPermissionsPanel({ tenantId }: { tenantId: string }) 
 
       {/* Main Tabs */}
       <Tabs defaultValue="assignments" className="w-full">
-        <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="assignments">Member Role Assignments</TabsTrigger>
-          <TabsTrigger value="roles">Roles Catalog</TabsTrigger>
-          <TabsTrigger value="permissions">Permissions Catalog</TabsTrigger>
+        <TabsList className="sa-subtabs w-full flex-wrap justify-start">
+          <TabsTrigger value="assignments">Members</TabsTrigger>
+          <TabsTrigger value="roles">Roles</TabsTrigger>
+          <TabsTrigger value="permissions">Permissions</TabsTrigger>
         </TabsList>
 
         {/* Assignments */}
@@ -450,7 +444,7 @@ export function TenantRolesPermissionsPanel({ tenantId }: { tenantId: string }) 
           ) : (
             <>
               <TableWrapper>
-                <Table>
+                <Table className="sa-assign">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Member</TableHead>
@@ -624,7 +618,7 @@ export function TenantRolesPermissionsPanel({ tenantId }: { tenantId: string }) 
             />
           ) : (
             <TableWrapper>
-              <Table>
+              <Table className="sa-role-list">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Key</TableHead>

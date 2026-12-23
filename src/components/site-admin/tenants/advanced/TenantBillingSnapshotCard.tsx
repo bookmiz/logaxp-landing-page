@@ -153,8 +153,8 @@ export function TenantBillingSnapshotCard({
   if (!snapshot) {
     return (
       <EmptyState
-        title="No billing snapshot"
-        description="Connect billing API endpoints (Stripe/Paystack) and pass a snapshot to display plan health."
+        title="Billing details unavailable"
+        description="This view has no billing data for this tenant. Check the plan on the Overview tab."
         icon={<CreditCard className="h-8 w-8" />}
         action={
           onRefresh ? (

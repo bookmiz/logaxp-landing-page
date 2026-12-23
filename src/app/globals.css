@@ -2,6 +2,13 @@
 
 @import "tailwindcss";
 
+/* Keep the platform console light even when the OS requests dark mode. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not(:where(.admin-console, .admin-console *)) { @slot; }
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #101720;

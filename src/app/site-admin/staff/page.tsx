@@ -42,7 +42,7 @@ export default function StaffPage() {
   return (
     <div className="space-y-6">
       <div className="admin-page-heading">
-        <h1>LogaXP staff</h1>
+        <div className="admin-kicker">Administration / Internal access</div><h1>LogaXP staff</h1>
         <p>Internal accounts only. Joining this workspace does not grant site administrator access.</p>
       </div>
       {!workspace ? (

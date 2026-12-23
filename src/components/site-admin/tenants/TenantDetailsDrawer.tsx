@@ -16,7 +16,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/logaxp/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/logaxp/components/ui/tabs";
+import { Tabs, TabsContent } from "@/logaxp/components/ui/tabs";
+import { TenantTabs } from "./TenantTabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/logaxp/components/ui/card";
 
 import { TenantStatusBadge } from "./TenantStatusBadge";
@@ -215,15 +216,7 @@ export function TenantDetailsDrawer({
 
           <div className="flex-1 overflow-auto p-5">
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TenantDetailsTab)}>
-              <TabsList className="mb-4 flex w-full flex-wrap justify-start">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="domains">Domains</TabsTrigger>
-                <TabsTrigger value="settings">Settings</TabsTrigger>
-                <TabsTrigger value="members">Members</TabsTrigger>
-                <TabsTrigger value="rbac">RBAC</TabsTrigger>
-                <TabsTrigger value="audit">Audit</TabsTrigger>
-                <TabsTrigger value="billing">Billing</TabsTrigger>
-              </TabsList>
+              <TenantTabs tab={activeTab} onChange={setActiveTab}/>
 
               {/* ----------------------------- */}
               {/* OVERVIEW */}
@@ -339,8 +332,8 @@ export function TenantDetailsDrawer({
               <TabsContent value="settings" className="space-y-4">
                 <TenantSettingsManager tenant={tenant} onSettingsChange={handleSettingsChange} />
 
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                  <TenantFeatureFlagsEditor
+                <div className="grid min-w-0 grid-cols-1 gap-4">
+            <TenantFeatureFlagsEditor
                     value={tenant.settings?.featureFlags ?? null}
                     loading={savingFlags}
                     onSave={handleSaveFeatureFlags}
@@ -358,7 +351,7 @@ export function TenantDetailsDrawer({
               {/* MEMBERS */}
               {/* ----------------------------- */}
               <TabsContent value="members">
-                <TenantMembersTable tenantId={tenant.id} />
+                <TenantMembersTable key={tenant.id} tenantId={tenant.id} />
               </TabsContent>
 
               {/* ----------------------------- */}

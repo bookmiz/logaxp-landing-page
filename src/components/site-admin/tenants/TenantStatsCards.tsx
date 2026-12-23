@@ -13,7 +13,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card>
+    <Card className="sa-stat">
       <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
         <CardTitle className="text-sm font-semibold text-slate-600 dark:text-slate-300">
           {title}
@@ -39,7 +39,7 @@ export function TenantStatsCards({ tenants }: { tenants: Tenant[] }) {
   }, [tenants]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard title="Total Tenants" value={stats.total} icon={<Building2 className="h-5 w-5" />} />
       <StatCard title="Active" value={stats.active} icon={<CheckCircle2 className="h-5 w-5" />} />
       <StatCard title="Suspended" value={stats.suspended} icon={<PauseCircle className="h-5 w-5" />} />

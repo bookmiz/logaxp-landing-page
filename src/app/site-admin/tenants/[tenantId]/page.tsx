@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import * as React from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import type { Tenant } from "@/logaxp/lib/tenants/tenant.types";
@@ -86,18 +87,16 @@ export default function TenantDetailsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Button variant="ghost" onClick={handleBack}>
-          ← Back
-        </Button>
+        <Button variant="ghost" onClick={handleBack}><ArrowLeft size={16}/> Tenants</Button>
 
         <Button variant="outline" onClick={() => void loadTenant()} disabled={loading}>
-          Refresh
+          <RefreshCw size={15}/> Refresh tenant
         </Button>
       </div>
 
       {loading ? (
         <div className="space-y-3">
-          <Skeleton className="h-10 w-[420px] rounded-xl" />
+          <Skeleton className="h-10 w-full max-w-[420px] rounded-xl" />
           <Skeleton className="h-[420px] rounded-2xl" />
         </div>
       ) : !tenant ? (

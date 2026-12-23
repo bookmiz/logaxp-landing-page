@@ -133,10 +133,10 @@ export function BillingPlansManager() {
             <div className="rounded-lg bg-primary/10 p-2 text-primary">
               <BadgeDollarSign className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">Billing Plans</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Billing plans</h1>
           </div>
           <p className="text-muted-foreground">
-            Manage subscription plans available to organizations and tenants
+            Manage the plans available to your tenants.
           </p>
         </div>
 
@@ -283,7 +283,7 @@ function PlanCard({
           : "border-border/60 opacity-75 hover:opacity-90"
       )}
     >
-      <CardHeader className="pb-4 pt-5 px-6 bg-gradient-to-b from-muted/40 to-transparent">
+      <CardHeader className="pb-4 pt-5 px-6 bg-[#e4f6ed] rounded-t-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <CardTitle className="text-lg font-semibold leading-tight">

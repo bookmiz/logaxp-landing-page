@@ -46,16 +46,13 @@ export function TenantTable({
 }: TenantTableProps) {
   return (
     <TableWrapper>
-      <Table>
+      <Table className="sa-tenants">
         <TableHeader>
           <TableRow>
             <TableHead>Tenant</TableHead>
-            <TableHead>Slug</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Plan</TableHead>
-            <TableHead>Timezone</TableHead>
-            <TableHead>Locale</TableHead>
-            <TableHead>Currency</TableHead>
+            <TableHead>Region</TableHead>
             <TableHead>Created</TableHead>
             <TableHead className="w-[70px] text-right">Actions</TableHead>
           </TableRow>
@@ -70,21 +67,18 @@ export function TenantTable({
             >
               <TableCell>
                 <div className="min-w-0">
-                  <div className="truncate font-semibold">{tenant.name}</div>
+                  <button className="font-semibold hover:underline" onClick={e=>{e.stopPropagation();onView(tenant,"overview")}}>{tenant.name}</button>
                   <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                    {tenant.id}
+                    /{tenant.slug}
                   </div>
                 </div>
               </TableCell>
 
-              <TableCell className="font-mono text-xs">{tenant.slug}</TableCell>
               <TableCell>
                 <TenantStatusBadge status={tenant.status} />
               </TableCell>
               <TableCell>{tenant.planKey ?? "—"}</TableCell>
-              <TableCell>{tenant.timezone}</TableCell>
-              <TableCell>{tenant.locale}</TableCell>
-              <TableCell>{tenant.currency}</TableCell>
+              <TableCell>{tenant.timezone}<div className="text-xs text-slate-500">{[tenant.locale,tenant.currency].filter(Boolean).join(" · ")}</div></TableCell>
               <TableCell>{formatDate(tenant.createdAt)}</TableCell>
 
               <TableCell className="text-right">

@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Filter,
   RefreshCcw,
   Search,
   ShieldCheck,
@@ -104,7 +103,7 @@ function SummaryCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card className="rounded-3xl">
+    <Card className="sa-stat rounded-3xl">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -339,11 +338,11 @@ export default function SiteAdminAuditLogsPage() {
     <div className="space-y-6">
       <div className="admin-page-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+          <div className="admin-kicker">Administration / Activity</div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
             Audit trail
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Inspect system changes, actor activity, before/after snapshots, and audit trails.
+            See who changed what and when. Open an event for the full request.
           </p>
         </div>
 
@@ -353,7 +352,7 @@ export default function SiteAdminAuditLogsPage() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <SummaryCard
           title="Total Logs"
           value={summaryQ.data?.total ?? 0}
@@ -367,9 +366,9 @@ export default function SiteAdminAuditLogsPage() {
           icon={<FileJson className="h-5 w-5" />}
         />
         <SummaryCard
-          title="Create / Update / Delete"
+          title="Top three actions"
           value={topActions.slice(0, 3).map((x) => x.count).reduce((a, b) => a + b, 0)}
-          hint="Top tracked actions"
+          hint="Combined event count"
           icon={<Activity className="h-5 w-5" />}
         />
         <SummaryCard
@@ -380,15 +379,9 @@ export default function SiteAdminAuditLogsPage() {
         />
       </div>
 
-      <Card className="rounded-3xl">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Filter className="h-4 w-4" />
-            Filters
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="grid gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      <details className="sa-filter rounded-2xl border bg-white p-4">
+        <summary>Search &amp; filter events</summary>
+        <div className="mt-4 grid gap-4 lg:grid-cols-3 xl:grid-cols-4">
           <div className="relative lg:col-span-2 xl:col-span-2">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -495,14 +488,11 @@ export default function SiteAdminAuditLogsPage() {
 
           <Button variant="outline" onClick={resetFilters}>
             Reset
-          </Button>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-6 xl:grid-cols-2">
+          </Button></div></details>
+      <details className="sa-filter rounded-2xl border bg-white p-4"><summary>Frequent actions and entities</summary><div className="mt-4 grid gap-6 xl:grid-cols-2">
         <TopActionCount title="Top Actions" items={topActions} />
         <TopActionCount title="Top Entity Types" items={topEntities} />
-      </div>
+      </div></details>
 
       <Card className="overflow-hidden rounded-3xl">
         <CardHeader className="border-b border-slate-100 dark:border-slate-800">
@@ -520,13 +510,13 @@ export default function SiteAdminAuditLogsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1200px] text-sm">
+              <table className="sa-audit w-full text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900/30 dark:text-slate-300">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold">Action</th>
                     <th className="px-4 py-3 text-left font-semibold">Entity</th>
                     <th className="px-4 py-3 text-left font-semibold">Actor</th>
-                    <th className="px-4 py-3 text-left font-semibold">Request</th>
+
                     <th className="px-4 py-3 text-left font-semibold">Route</th>
                     <th className="px-4 py-3 text-left font-semibold">Created</th>
                     <th className="px-4 py-3 text-right font-semibold">View</th>
@@ -560,14 +550,7 @@ export default function SiteAdminAuditLogsPage() {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3">
-                        <div className="break-all text-slate-900 dark:text-slate-50">
-                          {row.requestId || "—"}
-                        </div>
-                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          {row.ip || "—"}
-                        </div>
-                      </td>
+
 
                       <td className="px-4 py-3">
                         <div className="text-slate-900 dark:text-slate-50">{row.method || "—"}</div>

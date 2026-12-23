@@ -87,8 +87,8 @@ function ToggleRow({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={[
-          "relative mt-0.5 inline-flex h-6 w-11 items-center rounded-full transition-colors",
-          checked ? "bg-slate-900 dark:bg-slate-100" : "bg-slate-300 dark:bg-slate-700",
+          "relative mt-0.5 inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors",
+          checked ? "bg-emerald-700" : "bg-slate-300 dark:bg-slate-700",
         ].join(" ")}
       >
         <span

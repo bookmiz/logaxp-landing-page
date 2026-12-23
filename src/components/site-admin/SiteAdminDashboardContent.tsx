@@ -370,6 +370,7 @@ function TablePagination({
   onPrev: () => void;
   onNext: () => void;
 }) {
+  if (totalPages <= 1) return null;
   return (
     <div className="flex items-center justify-between gap-3 pt-4">
       <div className="text-[12px] text-neutral-500 dark:text-white/50">
@@ -723,70 +724,19 @@ export default function SiteAdminDashboardContent() {
             ) : (
               <>
                 <div className="overflow-hidden rounded-3xl border border-black/10 dark:border-white/10">
-                  <div className="hidden grid-cols-12 gap-3 border-b border-black/10 bg-black/[0.03] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/45 lg:grid">
-                    <div className="col-span-3">Tenant</div>
-                    <div className="col-span-2">Status</div>
-                    <div className="col-span-1">Members</div>
-                    <div className="col-span-1">Employees</div>
-                    <div className="col-span-1">Projects</div>
-                    <div className="col-span-1">Invites</div>
-                    <div className="col-span-1">Audits</div>
-                    <div className="col-span-2">Meta</div>
-                  </div>
-
-                  <div className="divide-y divide-black/10 dark:divide-white/10">
-                    {tenantHealth.items.map((tenant: TenantHealthItem) => (
-                      <div
-                        key={tenant.id}
-                        className="grid grid-cols-1 gap-3 px-4 py-4 lg:grid-cols-12 lg:items-center"
-                      >
-                        <div className="lg:col-span-3">
-                          <div className="font-semibold text-neutral-900 dark:text-white">
-                            {tenant.name}
-                          </div>
-                          <div className="mt-1 text-[12px] text-neutral-500 dark:text-white/50">
-                            {tenant.slug}
-                          </div>
-                        </div>
-
-                        <div className="lg:col-span-2">
-                          <Badge
-                            label={titleCase(tenant.status)}
-                            tone={badgeTone(tenant.status)}
-                          />
-                        </div>
-
-                        <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                          {formatNumber(tenant._count.memberships)}
-                        </div>
-
-                        <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                          {formatNumber(tenant._count.employees)}
-                        </div>
-
-                        <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                          {formatNumber(tenant._count.projects)}
-                        </div>
-
-                        <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                          {formatNumber(tenant.recentInvitations)}
-                        </div>
-
-                        <div className="lg:col-span-1 text-sm font-semibold text-neutral-900 dark:text-white">
-                          {formatNumber(tenant.recentAudits)}
-                        </div>
-
-                        <div className="lg:col-span-2">
-                          <div className="text-[12px] text-neutral-600 dark:text-white/55">
-                            {tenant.currency} • {tenant.locale}
-                          </div>
-                          <div className="mt-1 text-[11px] text-neutral-500 dark:text-white/40">
-                            {tenant.timezone}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <div className="sa-health-head"><span>Tenant</span><span>Status</span><span>People</span><span>Activity</span><span>Region</span></div>
+                  {tenantHealth.items.map((tenant: TenantHealthItem) => (
+                    <div className="sa-health-row" key={tenant.id}>
+                      <div><Link className="font-semibold hover:underline" href={"/site-admin/tenants/"+tenant.id}>{tenant.name}</Link>
+                        <small>/{tenant.slug}</small></div>
+                      <div><Badge label={titleCase(tenant.status)} tone={badgeTone(tenant.status)} /></div>
+                      <div><Link className="hover:underline" href={"/site-admin/tenants/"+tenant.id+"?tab=members"}>Members · {formatNumber(tenant._count.memberships)}</Link>
+                        <small>Employees · {formatNumber(tenant._count.employees)}</small></div>
+                      <div>Projects · {formatNumber(tenant._count.projects)}
+                        <small>Invites · {formatNumber(tenant.recentInvitations)} / Audits · {formatNumber(tenant.recentAudits)}</small></div>
+                      <div>{tenant.currency} · {tenant.locale}<small>{tenant.timezone}</small></div>
+                    </div>
+                  ))}
                 </div>
 
                 <TablePagination

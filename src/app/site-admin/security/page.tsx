@@ -50,10 +50,10 @@ export default function SecurityPage() {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white">
-                Security Settings
+                Account security
               </h1>
               <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-                Manage password, review security guidance, and keep your admin account protected.
+                Manage your password and review account security.
               </p>
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function SecurityPage() {
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setActiveTab(tab.key)}
+                    aria-pressed={isActive} onClick={() => setActiveTab(tab.key)}
                     className={[
                       "inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition",
                       isActive
