@@ -30,15 +30,14 @@ function productLinks(repeat: boolean) {
 
 export default function Home() {
   return <main>
-      <section className={s.hero}>
+      <section className={s.centerHero}>
         <div className={s.wrap}>
           <div className={s.copy}>
-            <p className={s.eyebrow}>Software design & development</p>
-            <h1>Software that<br/>fits <em>your world</em><span>.</span></h1>
-            <p className={s.intro}>We build custom applications for businesses and run our own platforms for payments, events and team operations.</p>
+            <h1>Custom software. <em>Built for you<span>.</span></em></h1>
+            <p className={s.intro}>We design and build web and mobile apps for growing businesses, and run products of our own in payments, events and bookings.</p>
             <div className={s.actions}>
               <a className={s.primary} href="/contact">Start a project <ArrowUpRight/></a>
-              <a className={s.secondary} href="#projects">Explore products <ArrowDown/></a>
+              <a className={s.secondary} href="#projects">See our products <ArrowDown/></a>
             </div>
           </div>
           <Orbit/>

@@ -108,11 +108,10 @@
 @media(max-width:350px){.actions{flex-wrap:wrap}.strip .wrap{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.home *{animation:none!important;transition:none!important}}
 
-.strip button,.track > [aria-hidden=true]{display:none}
+.track > [aria-hidden=true]{display:none}
 .services summary:is(:hover,:focus-visible) svg:first-child{color:#547d12}
-@media(prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference) and (min-width:761px){
   .strip{display:flex;align-items:center;gap:12px;padding-inline:3%}
-  .strip button{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--line);border-radius:50%}
   .window{overflow:clip;flex:1;min-width:0}
   .window:not(:has(a:focus-visible)){
     mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)
@@ -122,10 +121,8 @@
     display:flex;flex:1;width:auto;max-width:none;
     gap:clamp(38px,5vw,96px);padding:0 clamp(19px,2.5vw,48px);white-space:nowrap
   }
-  .window .track[data-paused=true]{--strip-state:paused}
+  .centerHero:has(.art[data-paused=true]) + .strip .track{--strip-state:paused}
   .strip a:hover svg{transform:translateY(-2px)}
-  .services summary:is(:hover,:focus-visible) svg:first-child{transform:translateY(-2px) rotate(-7deg) scale(1.1)}
-  .services details[open] p{animation:enter .33s ease-out}
   @media(hover:hover){
     .window:hover .track{--strip-state:paused}
   }
@@ -139,4 +136,36 @@
     .window:has(a:focus-visible) a{font-size:13px;gap:3px}
   }
 }
+@media(prefers-reduced-motion:no-preference){
+  .services summary:is(:hover,:focus-visible) svg:first-child{transform:translateY(-2px) rotate(-7deg) scale(1.1)}
+  .services details[open] p{animation:enter .33s ease-out}
+}
 @keyframes runStrip{to{transform:translateX(-50%)}}
+
+.centerHero{overflow:hidden;text-align:center;padding:clamp(48px,calc(5vh + 16px),88px) 0 14px}
+.centerHero h1{font-size:clamp(40px,min(5.55vw,9vh),92px);line-height:1.08;letter-spacing:-.064em;text-wrap:balance}
+.centerHero h1 em{white-space:nowrap}
+.centerHero .intro{max-width:65ch;margin:16px auto 0;line-height:1.5;text-wrap:balance}
+.centerHero .actions{justify-content:center;gap:14px;margin-top:24px}
+.centerHero .primary{background:var(--lime);color:#101610}
+.centerHero .primary:hover{background:#a8ee31}
+.centerHero .secondary:hover svg{transform:translateY(3px)}
+.centerHero .art{position:relative;right:auto;width:min(74vw,clamp(336px,calc(100vh - 406px),820px));aspect-ratio:1.16;margin:12px auto 0;animation:enter .8s .12s backwards}
+.centerHero .art>svg{position:absolute;inset:-6% 0 auto}
+.centerHero .art button{bottom:5%;right:5%;background:white}
+@media(min-width:761px) and (max-height:900px){
+  .centerHero{padding:42px 0 6px}
+  .centerHero .intro{margin-top:12px}
+  .centerHero .actions{margin-top:18px}
+  .centerHero .art{margin-top:14px}
+  .strip .wrap{min-height:76px}
+}
+@media(max-width:760px){
+  .centerHero{padding-top:clamp(32px,5vh,72px)}
+  .centerHero h1{font-size:min(10.1vw,62px);line-height:1.05}
+  .centerHero h1 em{display:block}
+  .centerHero .intro{max-width:40ch;font-size:clamp(15px,4vw,17px)}
+  .centerHero .actions{gap:9px;flex-wrap:nowrap;margin-top:21px}
+  .centerHero .actions a{font-size:clamp(12px,3.5vw,14px);padding-inline:clamp(10px,3.2vw,18px);gap:5px;white-space:nowrap}
+  .centerHero .art{width:min(95vw,clamp(220px,calc(100svh - 360px),48svh),540px);left:50%;translate:-50% 0;margin:16px 0 0}
+}
