@@ -199,10 +199,6 @@ export default function HR() {
                   </Link>
                 </motion.div>
 
-                <div className="mt-1 sm:mt-0 sm:ml-2 text-[11px] geist font-semibold text-black/50 dark:text-white/45">
-                  You’re viewing a preview section — the full HR landing page includes modules, pricing & onboarding.
-                </div>
-
                 <style jsx>{`
                   @keyframes shine {
                     from {

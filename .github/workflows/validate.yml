@@ -15,4 +15,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:exports
       - run: npm run test:readiness
+      - run: node --experimental-strip-types --test tests/article-selection.test.mjs
       - run: npm run build

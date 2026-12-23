@@ -27,9 +27,9 @@ const geist = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.logaxp.com"),
-  title: { default: "LogaXP — Software Agency & Products", template: "%s | LogaXP" },
-  description: "Custom software design and development, with products for HR, bookings, events and delivery.",
-  openGraph: { type: "website", siteName: "LogaXP", title: "LogaXP — Software Agency & Products", description: "Custom software and products for people and business.", images: [{url: "/images/4.png", alt: "LogaXP software and products"}] },
+  title: { default: "LogaXP | Software Engineering & Platforms", template: "%s | LogaXP" },
+  description: "LogaXP builds custom software for clients and operates platforms for payments, events and team operations.",
+  openGraph: { type: "website", siteName: "LogaXP", title: "LogaXP | Software Engineering & Platforms", description: "We build applications for clients and operate our own platforms.", images: [{url: "/images/4.png", alt: "LogaXP software and products"}] },
   twitter: {card: "summary_large_image"},
 };
 
@@ -42,8 +42,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ReactQueryProvider>
           <RouteFXGate>
-            <PublicNavbarGate />
-            <Suspense fallback={null}>{children}</Suspense>
+            <PublicNavbarGate>
+              <Suspense fallback={null}>{children}</Suspense>
+            </PublicNavbarGate>
             <BackToTop />
           </RouteFXGate>
         </ReactQueryProvider>

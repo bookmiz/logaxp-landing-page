@@ -1,4 +1,5 @@
 "use client";
+import { isMarketingPage } from "./marketingRoute";
 
 import React, {useEffect,useState} from "react";
 import { usePathname } from "next/navigation";
@@ -10,7 +11,7 @@ export default function RouteFXGate({ children }: { children: React.ReactNode })
   const [reduced,setReduced]=useState(false);
   useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: reduce)");const update=()=>{setReduced(media.matches);if(media.matches)document.querySelectorAll("video").forEach(v=>v.pause());};update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[pathname]);
 
-  const isPortal =
+  const isPortal = isMarketingPage(pathname) ||
     pathname.startsWith("/portal") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/site-admin"); // include protected app routes too

@@ -1,3 +1,4 @@
+import c from "../app/public.module.css";
 import Link from "next/link";
 import { OFFICES } from "@/logaxp/config/offices";
 
@@ -6,11 +7,11 @@ export default function LegalPage({ title, intro, sections }: {
   intro: string;
   sections: { title: string; text: string }[];
 }) {
-  return <main className="geist mx-auto max-w-4xl px-5 py-12 md:px-8 md:py-20">
+  return <main className={c.policy}>
     <nav aria-label="Legal pages" className="mb-8 flex flex-wrap gap-5 text-sm">
       <Link href="/">Home</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
     </nav>
-    <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+    <h1>{title.split(" ")[0]} <em>{title.split(" ").slice(1).join(" ")}</em></h1>
     <p className="mt-4 text-sm opacity-70">Last updated: September 28, 2026</p>
     <p className="mt-6 leading-8 opacity-80">{intro}</p>
     <div className="mt-10 space-y-9">
@@ -27,6 +28,6 @@ export default function LegalPage({ title, intro, sections }: {
         </div>)}</div>
       </section>
     </div>
-    <footer className="mt-12 border-t border-current/15 pt-6 text-sm opacity-70">© {new Date().getFullYear()} LogaXP. All rights reserved.</footer>
+
   </main>;
 }
