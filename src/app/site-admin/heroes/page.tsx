@@ -3,7 +3,7 @@
 import {Toaster,toast} from "@/logaxp/components/ui/toast";
 import {useEffect,useRef,useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {ArrowLeft, Eye, Gift, PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
+import {ArrowLeft, Eye, Gift, PartyPopper, Wind, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
 import {showcaseAdminService as api} from "@/logaxp/lib/showcase/showcase.service";
 import {showcaseKeys} from "@/logaxp/hooks/useShowcase";
 import {apps} from "@/logaxp/lib/heroApps";
@@ -15,7 +15,7 @@ import c from "./studio.module.css";
 
 const key = ["homepage-heroes"];
 const name = "LogaXP homepage heroes";
-const icons = [Gift,PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft];
+const icons = [Gift,PartyPopper, Wind, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft];
 
 async function load() {
   const result = await api.list({q:name,pageSize:50});
