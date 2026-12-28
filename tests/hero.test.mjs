@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {activeFeature,conflict,templates,validFeature} from "../src/lib/heroSchedule.ts";
+import {activeFeature,conflict,heroYear,templates,validFeature} from "../src/lib/heroSchedule.ts";
 const feature={...templates.Christmas,theme:"Christmas",start:"2026-12-21T00:00:00Z",end:"2026-12-31T00:00:00Z"};
 const next={...templates["New Year"],theme:"New Year",start:feature.end,end:"2027-01-08T00:00:00Z"};
 test("default before and after the schedule, exact handoff on the boundary",()=>{
@@ -17,4 +17,11 @@ test("invalid campaigns leave the original homepage intact",()=>{
   assert.equal(validFeature(entry),false);
   assert.equal(activeFeature([entry],Date.parse(feature.start)),undefined);
  }
+});
+test("New Year heroes welcome the year ahead, not the one ending",()=>{
+ const now=Date.parse("2026-12-27T12:00:00Z");
+ assert.equal(heroYear("2027-01-08T00:00:00Z",now),2027);
+ assert.equal(heroYear("2026-12-31T23:59:00Z",now),2027);
+ assert.equal(heroYear("",now),2027);
+ assert.equal(heroYear("",Date.parse("2027-01-03T12:00:00Z")),2027);
 });

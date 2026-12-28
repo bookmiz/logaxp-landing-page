@@ -57,3 +57,15 @@
   .bar .talk{padding:9px 13px}
   .talk svg{display:none}
 }
+
+/* A seasonal hero sets data-hero-tone while it sits behind the header. */
+.bar{transition:background .35s,border-color .35s,color .35s,box-shadow .35s}
+:root[data-hero-tone] .bar{background:rgb(255 255 255 / .74);border-color:rgb(255 255 255 / .6);box-shadow:none}
+:root[data-hero-tone] .bar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(18px) saturate(1.5)}
+:root[data-hero-tone=dark] .bar{color:#fff;background:rgb(255 255 255 / .1);border-color:rgb(255 255 255 / .2)}
+:root[data-hero-tone=dark] .bar>a:first-child img{content:url("/logo-dark.png")}
+:root[data-hero-tone=dark] .bar .talk{background:#fff;color:#101610}
+:root[data-hero-tone] .bar nav>a:is(:hover,[aria-current]),:root[data-hero-tone] .products button:is(:hover,[aria-expanded=true]){color:inherit;background:rgb(255 255 255 / .22)}
+:root[data-hero-tone] .bar :is(.panel,nav[data-open=true]){color:#101610}
+:root[data-hero-tone=dark] .bar .menu{color:#101610}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}

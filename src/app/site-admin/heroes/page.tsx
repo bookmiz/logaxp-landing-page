@@ -2,7 +2,7 @@
 
 import {useRef,useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {ArrowLeft, Eye, Gift, PartyPopper, Heart, Egg, Flag, Star, Leaf, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
+import {ArrowLeft, Eye, Gift, PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
 import {showcaseAdminService as api} from "@/logaxp/lib/showcase/showcase.service";
 import {showcaseKeys} from "@/logaxp/hooks/useShowcase";
 import {apps} from "@/logaxp/lib/heroApps";
@@ -14,7 +14,7 @@ import c from "./studio.module.css";
 
 const key = ["homepage-heroes"];
 const name = "LogaXP homepage heroes";
-const icons = [Gift,PartyPopper, Heart, Egg, Flag, Star, Leaf, PanelsTopLeft];
+const icons = [Gift,PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, PanelsTopLeft];
 
 async function load() {
   const result = await api.list({q:name,pageSize:50});
@@ -117,7 +117,7 @@ function Manager({original}:{original:ShowcaseProject|null}){
         </button>)}
       </div>
       {!row?<section className={c.empty}><Gift/><h2>Choose a starting point</h2>
-        <p>Keep the signature animation. Customize the message, dates and featured app.</p>
+        <p>Every holiday has its own full-screen animated scene. Customize the message, dates and featured app.</p>
         <button className={c.primary} onClick={()=>add("New Year")}>Try New Year</button>
       </section>:<section>
         <header><h2>{row.theme}</h2><button onClick={()=>show(row)}><Eye/>Preview</button></header>

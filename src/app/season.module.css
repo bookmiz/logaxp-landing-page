@@ -1,16 +1,144 @@
-.season {position:relative;background:white}
-.season.season h1 {max-width:90vw;margin:auto;font-size:clamp(36px,min(4.85vw,8vh),82px);overflow-wrap:anywhere}
-.season.season h1 em {white-space:normal;color:#205233}
-.season.season p {max-width:min(62ch,68vw)}
-@media(max-width:760px){
- .season.season {padding-top:34px}
- .season.season h1 {max-width:90vw;font-size:clamp(29px,8.8vw,56px)}
- .season.season p {max-width:88vw}
-  .season.season a {max-width:100%}
-}
-@media(max-width:380px){.season.season div:has(>a+a){flex-wrap:wrap}}
+/* Product spotlight keeps the default hero's layout. */
+.product {position:relative;background:white}
+.product.product h1 {max-width:90vw;margin:auto;font-size:clamp(36px,min(4.85vw,8vh),82px);overflow-wrap:anywhere}
+.product.product h1 em {white-space:normal;color:#205233}
+.product.product p {max-width:min(62ch,68vw)}
 
-.scene {display:block;width:100%;height:100%;touch-action:pan-y}
-.sceneLink {text-decoration:none;display:block;text-align:center}
-.sceneLink:hover {color:#205233}
-.sceneLink[aria-current=true] {color:#205233;text-decoration:underline;text-underline-offset:6px}
+/* Seasonal heroes: one full-width scene each. A theme sets its palette and where the copy sits. */
+.season {
+  --ink:#fff; --soft:#ffffffd1; --accent:var(--ink); --dot:#a5ea2b;
+  --solid:#fff; --solid-ink:#14160f; --line:#ffffff52; --glass:#ffffff1a;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column;
+  min-height:clamp(600px,100svh,1080px);
+  color:var(--ink);
+}
+/* On the site the scene runs up behind the header. The admin preview has no header. */
+main>.season {margin-top:-96px;padding-top:96px}
+.scene {position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:0;transition:opacity .9s ease-out}
+.scene[data-state=ready] {opacity:1}
+
+.copy {flex:1;display:flex;flex-direction:column;width:100%;padding:clamp(34px,5.6vh,72px) clamp(24px,5vw,88px) clamp(20px,3vh,36px);pointer-events:none}
+.copy :is(a,h1,p) {pointer-events:auto}
+.season.season h1 {font-size:clamp(44px,min(6.4vw,11.4vh),112px);line-height:.98;letter-spacing:-.06em;font-weight:520;text-wrap:balance;overflow-wrap:break-word;margin:0}
+.season.season h1 em {color:var(--accent);font-size:1.06em}
+.season.season h1 em span {color:var(--dot)}
+.message p {max-width:46ch;font-size:clamp(16px,1.25vw,20px);line-height:1.5;color:var(--soft);text-wrap:pretty}
+.actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.season.season .actions a {display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 24px;border-radius:52px;border:1px solid transparent;font-size:15px;font-weight:560;line-height:1;white-space:nowrap}
+.actions svg {width:18px;height:18px}
+.season.season .solid {background:var(--solid);color:var(--solid-ink)}
+.season.season .solid:hover {background:#a5ea2b;color:#11190a}
+.season.season .actions .quiet {border-color:var(--line);color:var(--ink);background:var(--glass)}
+.season.season .actions .quiet:hover {border-color:currentColor;color:var(--ink)}
+
+.strip {display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,26px);margin:0 clamp(24px,5vw,88px);padding:9px 0;border-top:1px solid var(--line)}
+.season.season .strip a {padding:12px 10px;font-size:clamp(15px,1.2vw,18px);font-weight:560;letter-spacing:-.03em;color:var(--soft)}
+.season.season .strip a:is(:hover,[aria-current=true]) {color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.season.season .strip button {display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:var(--glass)}
+.season.season .strip button:hover {border-color:currentColor;color:var(--ink)}
+.strip:has(button)::before {content:"";width:44px;margin-right:auto}
+.season :is(a,button):focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+
+/* Copy on the left, baubles hanging on the right. */
+.season[data-theme=christmas] {--soft:#ffe9dfe0;--accent:#ffd9a0;--dot:#fff;--solid:#fff3e4;--solid-ink:#5c0512;
+  background:radial-gradient(75% 95% at 76% 42%,#b3122a 0,#7d0819 48%,transparent 100%),#48030e}
+.season[data-theme=christmas] .copy {justify-content:center;gap:26px;align-items:start}
+.season[data-theme=christmas] .copy>* {max-width:min(48%,680px)}
+
+/* Shade the bottom edge so the links stay readable over the scene. */
+.season[data-theme=christmas]::after {content:"";position:absolute;z-index:-1;inset:auto 0 0;height:170px;background:linear-gradient(transparent,#2b0108e0 62%)}
+
+/* The year fills the top, the copy runs along the bottom edge. */
+.season[data-theme=new-year] {--soft:#f0e8dbd1;--accent:#ffd38b;--solid:#ffd38b;--solid-ink:#1b1204;
+  background:radial-gradient(70% 58% at 50% 42%,#33210f 0,#120d0a 55%,transparent 100%),#070607}
+.season[data-theme=new-year] .copy {flex-direction:row;align-items:end;justify-content:space-between;gap:48px}
+.season.season[data-theme=new-year] h1 {max-width:9.5em;font-size:clamp(40px,min(4.8vw,8.6vh),84px)}
+.season[data-theme=new-year] .message {max-width:460px}
+.season[data-theme=new-year]::after {content:"";position:absolute;z-index:-1;inset:auto 0 0;height:42%;background:linear-gradient(transparent,#070607d9 62%)}
+
+/* The copy rises in line by line as the scene starts. */
+@media(prefers-reduced-motion:no-preference){
+  .copy h1 {animation:rise .95s cubic-bezier(.16,1,.3,1) backwards}
+  .copy .message {animation:rise .95s .14s cubic-bezier(.16,1,.3,1) backwards}
+}
+@keyframes rise {from{opacity:0;transform:translateY(38px)}}
+
+/* Heart on the left, copy on the right. */
+.season[data-theme=valentine] {--ink:#4b0618;--soft:#6c2036;--accent:#cf0f3c;--dot:#ff6d86;--solid:#4b0618;--solid-ink:#fff;--line:#4b061838;--glass:#ffffff4d;
+  background:radial-gradient(48% 75% at 27% 46%,#fff4f1 0,#ffd3d6 60%,transparent 100%),linear-gradient(110deg,#ffc7cb,#ffdcd4 60%,#ffe9dc)}
+.season[data-theme=valentine] .copy {justify-content:center;gap:26px;padding-left:54%}
+.season[data-theme=valentine] h1 em {display:block}
+
+/* Open morning sky, meadow below. */
+.season[data-theme=easter] {--ink:#17351f;--soft:#2f4c38;--accent:#17714a;--dot:#ff7a59;--solid:#17351f;--solid-ink:#fff;--line:#17351f33;--glass:#ffffff73;
+  background:radial-gradient(38% 46% at 64% 66%,#fffbe8 0,#ffe3a6 34%,transparent 100%),linear-gradient(#a9d7ea 0,#d9ecec 34%,#ffe9c9 62%,#ffdba4)}
+.season[data-theme=easter] .copy {align-items:center;text-align:center;gap:18px}
+.season[data-theme=easter] .actions {justify-content:center;margin-top:20px}
+.season[data-theme=easter] .message {display:flex;flex-direction:column;align-items:center}
+.season[data-theme=easter] .strip {--ink:#fff;--soft:#fff;--line:#ffffff4d;--glass:#17351f59}
+.season[data-theme=easter]::after {content:"";position:absolute;z-index:-1;inset:auto 0 0;height:150px;background:linear-gradient(transparent,#123018d9 68%)}
+
+/* Dead centre, on the white of the cloth. */
+.season[data-theme=independence] {--ink:#07351f;--soft:#24503a;--accent:#00764a;--dot:#00a562;--solid:#00704a;--solid-ink:#fff;--line:#07351f33;--glass:#ffffff8c;
+  background:linear-gradient(90deg,#00804a 25%,#f7faf6 25% 75%,#00804a 75%)}
+.season[data-theme=independence] .copy {align-items:center;justify-content:center;text-align:center;gap:24px}
+.season[data-theme=independence] .copy>* {max-width:min(46vw,760px)}
+.season.season[data-theme=independence] h1 {font-size:clamp(40px,min(5.1vw,10vh),92px)}
+.season[data-theme=independence] h1 em {display:block}
+.season[data-theme=independence] .message {display:flex;flex-direction:column;align-items:center}
+.season[data-theme=independence] .message p {max-width:36ch}
+.season[data-theme=independence] .actions {justify-content:center}
+.season[data-theme=independence] .strip {margin-bottom:16px;padding:5px 6px 5px 18px;border:0;border-radius:60px;background:#fffffff0;align-self:center;gap:clamp(2px,.8vw,14px)}
+.season[data-theme=independence] .strip::before {display:none}
+
+/* Fireworks above, copy resting on the water. */
+.season[data-theme=july-fourth] {--soft:#e3e9ffde;--accent:#ff8390;--dot:#7fb0ff;--solid:#fff;--solid-ink:#0d1538;
+  background:linear-gradient(#060a1f,#1b2454 54%,#0a0f2a 60%,#060817)}
+.season[data-theme=july-fourth] .copy {justify-content:end;align-items:center;text-align:center;gap:14px}
+.season.season[data-theme=july-fourth] h1 {font-size:clamp(40px,min(5.3vw,9vh),94px)}
+.season[data-theme=july-fourth] .message {display:flex;flex-direction:column;align-items:center}
+.season[data-theme=july-fourth] .message p {max-width:62ch;text-wrap:balance}
+.season[data-theme=july-fourth] .actions {justify-content:center;margin-top:18px}
+
+/* Large copy low on the left, leaves streaming past. */
+.season[data-theme=thanksgiving] {--ink:#3d1406;--soft:#5b2a12;--accent:#a8300a;--dot:#e0701a;--solid:#3d1406;--solid-ink:#ffe9c6;--line:#3d140638;--glass:#fff3da73;
+  background:radial-gradient(46% 62% at 82% 24%,#fff6d8 0,#ffd98f 36%,transparent 100%),linear-gradient(200deg,#f7b85c,#f6c987 46%,#f3d6a8)}
+.season[data-theme=thanksgiving] .copy {justify-content:end;gap:22px}
+.season.season[data-theme=thanksgiving] h1 {font-size:clamp(56px,min(9vw,17vh),164px);line-height:.88;max-width:7em}
+.season[data-theme=thanksgiving] h1 em {display:block}
+
+/* Copy on calm lime, the mark in motion beside it. */
+.season[data-theme=loga-day] {--ink:#0c2410;--soft:#1f3d18;--accent:#0a5230;--dot:#fff;--solid:#0c2410;--solid-ink:#fff;--line:#0c241045;--glass:#ffffff4d;background:#aaee21}
+.season[data-theme=loga-day] .copy {justify-content:center;gap:26px}
+.season[data-theme=loga-day] .copy>* {max-width:min(46%,660px)}
+.season[data-theme=loga-day] h1 em {display:block}
+
+@media(min-width:761px) and (max-width:960px){main>.season {margin-top:-82px;padding-top:82px}}
+
+@media(max-width:760px){
+  .product {padding-top:34px}
+  .product.product h1 {max-width:90vw;font-size:clamp(29px,8.8vw,56px)}
+  .product.product p {max-width:88vw}
+
+  /* On phones the copy always leads and the scene plays beneath it. */
+  .season {min-height:clamp(690px,100svh,900px)}
+  main>.season {margin-top:-82px;padding-top:82px}
+  .season.season[data-theme] .copy {flex-direction:column;justify-content:start;align-items:start;text-align:left;gap:14px;padding:30px 22px 12px}
+  .season.season[data-theme] .copy>* {max-width:100%}
+  .season.season[data-theme] h1 {font-size:clamp(38px,12vw,60px);line-height:.98}
+  .season.season[data-theme] .message {display:block}
+  .message p {font-size:16px;line-height:1.45}
+  .season.season[data-theme] .actions {justify-content:start;gap:8px;margin-top:18px;flex-wrap:nowrap}
+  .season.season .actions a {min-height:48px;padding:0 15px;font-size:14px;gap:7px}
+  .season.season[data-theme] .strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;align-self:auto;gap:0 4px;margin:0 14px;padding:6px 0 8px}
+  .season.season .strip a {padding:11px 2px;font-size:clamp(13px,3.8vw,16px);text-align:center}
+  .season.season .strip button {grid-column:4;grid-row:1/3;align-self:center;margin:0}
+  .strip::before {display:none}
+  .season[data-theme=valentine] {background:radial-gradient(90% 38% at 50% 66%,#fff4f1 0,#ffd3d6 70%,transparent 100%),linear-gradient(#ffdcd4,#ffc7cb)}
+  .season[data-theme=thanksgiving] {background:radial-gradient(90% 34% at 70% 48%,#fff6d8 0,#ffdf9e 45%,transparent 100%),linear-gradient(#f7bd68,#f4d3a0)}
+  .season[data-theme=thanksgiving]::after {content:"";position:absolute;z-index:-1;inset:auto 0 0;height:150px;background:linear-gradient(transparent,#f4d3a0f0 45%)}
+  .season.season[data-theme=independence] .strip {margin:0 12px 12px;padding:4px 8px;border-radius:24px}
+}
+@media(max-width:350px){.season.season[data-theme] .actions {flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.scene {transition:none}}

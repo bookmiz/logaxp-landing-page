@@ -1,5 +1,5 @@
 export const heroSlug = "logaxp-home-heroes";
-export const themes = ["Christmas","New Year","Valentine","Easter","Independence","July Fourth","Thanksgiving","Product"] as const;
+export const themes = ["Christmas","New Year","Valentine","Easter","Independence","July Fourth","Thanksgiving","Loga Day","Product"] as const;
 export type Feature = {
   theme:typeof themes[number]; title:string; accent:string; message:string;
   product:string; start:string; end:string;
@@ -12,6 +12,7 @@ export const templates: Record<Feature["theme"],Pick<Feature,"title"|"accent"|"m
   Independence:{title:"Happy Independence Day,",accent:"Nigeria",message:"Celebrating the Nigerian founders, makers and teams building software with us.",product:""},
   "July Fourth":{title:"Happy Fourth of July",accent:"from LogaXP",message:"Celebrating the people and small businesses turning bold ideas into something real across America.",product:""},
   Thanksgiving:{title:"Thankful",accent:"for you",message:"To everyone who trusted LogaXP with an idea this year, thank you. Happy Thanksgiving!",product:""},
+  "Loga Day":{title:"Happy Loga Day",accent:"from LogaXP",message:"Today we celebrate the people behind LogaXP and every business that builds with us.",product:""},
   Product:{title:"One event.",accent:"Every ticket",message:"Meet GatherPlux, built by LogaXP to take your guests from registration to check-in.",product:"GatherPlux"}
 };
 export function validFeature(item:unknown):item is Feature {
@@ -29,4 +30,9 @@ export function activeFeature(rows:unknown,now:number):Feature|undefined{
 export function conflict(rows:Feature[]) {
   return rows.some((item,i)=>rows.slice(i+1).some(other=>
     Date.parse(item.start)<Date.parse(other.end) && Date.parse(other.start)<Date.parse(item.end)));
+}
+/** The year a New Year campaign welcomes: the one it ends in, or the nearest New Year when undated. */
+export function heroYear(end:string,now:number){
+  const date=new Date(Number.isNaN(Date.parse(end))?now:Date.parse(end));
+  return date.getUTCFullYear()+(date.getUTCMonth()>=6?1:0);
 }
