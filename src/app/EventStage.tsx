@@ -3,14 +3,15 @@
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import {Pause, Play} from "lucide-react";
 import {apps} from "../lib/heroApps";
+import {countdownTarget} from "../lib/heroSchedule";
 import type {SeasonTheme} from "./scenes/stage";
 import c from "./season.module.css";
 
-const darkScenes = new Set<SeasonTheme>(["Christmas","New Year","July Fourth"]);
+const darkScenes = new Set<SeasonTheme>(["Christmas","New Year","July Fourth","Loga Day","Countdown"]);
 
 type Player = {toggle:()=>void; dispose:()=>void};
 
-export default function EventStage({theme, product, year, children}:{theme:SeasonTheme; product:string; year:number; children:ReactNode}) {
+export default function EventStage({theme, product, year, end, children}:{theme:SeasonTheme; product:string; year:number; end:string; children:ReactNode}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const control = useRef<Player | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -28,7 +29,7 @@ export default function EventStage({theme, product, year, children}:{theme:Seaso
     };
     el.addEventListener("webglcontextlost",fallback);
     import("./scenes/stage")
-      .then(({mount})=>mount(el,theme,year,setPlaying,()=>cancelled))
+      .then(({mount})=>mount(el,theme,year,countdownTarget(end,Date.now()),setPlaying,()=>cancelled))
       .then(player=>{
         if (!player) return;
         if (cancelled) return player.dispose();
@@ -41,7 +42,7 @@ export default function EventStage({theme, product, year, children}:{theme:Seaso
       control.current?.dispose();
       control.current=null;
     };
-  },[theme,year]);
+  },[theme,year,end]);
 
   // Let the header adapt while this scene sits behind it.
   useEffect(()=>{

@@ -1,6 +1,7 @@
 import {ArrowDown, ArrowUpRight} from "lucide-react";
 import {apps} from "../lib/heroApps";
 import {heroYear, type Feature} from "../lib/heroSchedule";
+import Countdown from "./Countdown";
 import DefaultHero from "./DefaultHero";
 import EventStage from "./EventStage";
 import Orbit from "./Orbit";
@@ -28,9 +29,10 @@ export default function HeroView({feature:f}:{feature?:Feature}){
   </section>;
 
   return <section className={c.season} data-theme={f.theme.toLowerCase().replace(" ","-")}>
-    <EventStage theme={f.theme} product={f.product} year={heroYear(f.end,Date.now())}>
+    <EventStage theme={f.theme} product={f.product} year={heroYear(f.end,Date.now())} end={f.end}>
       <div className={c.copy}>
         {title}
+        {f.theme==="Countdown" && <Countdown end={f.end}/>}
         <div className={c.message}>
           <p>{f.message}</p>
           <div className={c.actions}>

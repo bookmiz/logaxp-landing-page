@@ -13,6 +13,8 @@ export type Kit = {
   /** Phones get lighter geometry. */
   compact:boolean;
   year:number;
+  /** When the countdown reaches zero, in milliseconds. */
+  target:number;
   own<D extends {dispose():void}>(item:D):D;
 };
 export type SeasonScene = {
@@ -34,6 +36,7 @@ const scenes:Record<SeasonTheme,()=>Promise<{default:Create}>> = {
   "July Fourth":()=>import("./julyFourth"),
   Thanksgiving:()=>import("./thanksgiving"),
   "Loga Day":()=>import("./logaDay"),
+  Countdown:()=>import("./countdown"),
 };
 
 export function random(seed:number) {
@@ -82,7 +85,7 @@ export function studio(kit:Kit, room:string, boxes:Softbox[]) {
 }
 
 export async function mount(
-  canvas:HTMLCanvasElement, theme:SeasonTheme, year:number,
+  canvas:HTMLCanvasElement, theme:SeasonTheme, year:number, target:number,
   onPlay:(playing:boolean)=>void, cancelled:()=>boolean,
 ) {
   const {default:create}=await scenes[theme]();
@@ -94,7 +97,7 @@ export async function mount(
   const compact=canvas.clientWidth<760;
   const pointer=new T.Vector2(), aim=new T.Vector2();
   const kit:Kit={
-    renderer,scene,camera,pointer,compact,year,
+    renderer,scene,camera,pointer,compact,year,target,
     view:{w:1,h:1,portrait:false},
     own(item){owned.push(item);return item},
   };
