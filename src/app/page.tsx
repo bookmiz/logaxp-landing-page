@@ -1,11 +1,13 @@
 import Blog from "../sections/Blog";
 import { Process, Work } from "./Work";
 
-import { ArrowDown, ArrowUpRight, Plus, Layers, CodeXml, ShieldCheck, Cloud, ShoppingBag, Users, Smartphone } from "lucide-react";
+import { ArrowUpRight, Plus, Layers, CodeXml, ShieldCheck, Cloud, ShoppingBag, Users, Smartphone } from "lucide-react";
 
 import { Products, People } from "./Showcase";
-import Orbit from "./Orbit";
+import HomeHero from "./HomeHero";
 import s from "./home.module.css";
+
+export const revalidate = 60;
 
 const services = [
   [Layers, "Product design", "Map the customer journey, test interactive prototypes and give your team a reusable design system."],
@@ -17,21 +19,10 @@ const services = [
   [Users, "HR & people operations", "Bring employee records, leave requests and performance reviews together in a shared HR workspace."],
 ] as const;
 
-export default function Home() {
+export default async function Home({searchParams}:{searchParams:Promise<{hero?:string}>}) {
+  const preview = process.env.NODE_ENV === "development" ? (await searchParams).hero : undefined;
   return <main>
-      <section className={s.centerHero}>
-        <div className={s.wrap}>
-          <div className={s.copy}>
-            <h1>Custom software. <em>Built for you<span>.</span></em></h1>
-            <p className={s.intro}>We design and build web and mobile apps for growing businesses, and run products of our own in payments, events and bookings.</p>
-            <div className={s.actions}>
-              <a className={s.primary} href="/contact">Start a project <ArrowUpRight/></a>
-              <a className={s.secondary} href="#projects">See our products <ArrowDown/></a>
-            </div>
-          </div>
-        </div>
-        <Orbit/>
-      </section>
+      <HomeHero preview={preview}/>
       <Products/>
       <Work/>
       <section className={s.services} id="services">

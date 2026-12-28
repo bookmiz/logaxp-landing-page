@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Users, LayoutDashboard, CreditCard, Newspaper, Layers3, Inbox, ShieldCheck, History, LogOut, PanelLeftClose, PanelLeftOpen, ArrowUpRight, X, ContactRound } from "lucide-react";
+import { Building2, Users, LayoutDashboard, CreditCard, Newspaper, PanelsTopLeft, Layers3, Inbox, ShieldCheck, History, LogOut, PanelLeftClose, PanelLeftOpen, ArrowUpRight, X, ContactRound } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useAuth } from "@/logaxp/hooks/useAuth";
 
@@ -14,6 +14,7 @@ export const adminNavigation = [
  { label: "Website", items: [
   { name: "Sales enquiries", href: "/site-admin/enquiries", icon: Inbox },
   { name: "Article studio", href: "/site-admin/articles", icon: Newspaper },
+  { name: "Homepage heroes", href: "/site-admin/heroes", icon: PanelsTopLeft },
   { name: "Publishing", href: "/site-admin/showcases", icon: Layers3 }] },
  { label: "Administration", items: [
   { name: "LogaXP staff", href: "/site-admin/staff", icon: ContactRound },

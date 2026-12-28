@@ -4,44 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import s from "./swing.module.css";
 
-const apps = [
-  {
-    "name": "NairaMove",
-    "href": "https://nairamove.com/",
-    "color": "#0b8a4b",
-    "img": "/images/hero-swing/nairamove.webp"
-  },
-  {
-    "name": "GatherPlux",
-    "href": "https://www.gatherplux.com/",
-    "color": "#6b42c8",
-    "img": "/images/hero-swing/gatherplux.webp"
-  },
-  {
-    "name": "Flospay",
-    "href": "https://flospay.com/",
-    "color": "#0a7a45",
-    "img": "/images/hero-swing/flospay.webp"
-  },
-  {
-    "name": "BookMiz",
-    "href": "https://www.bookmiz.com/",
-    "color": "#d0497a",
-    "img": "/images/hero-swing/bookmiz.webp"
-  },
-  {
-    "name": "Hearken",
-    "href": "https://hearkenlive.com/",
-    "color": "#12807a",
-    "img": "/images/hero-swing/hearken.webp"
-  },
-  {
-    "name": "LogaDash",
-    "href": "https://www.logadash.com/",
-    "color": "#f0641e",
-    "img": "/images/hero-swing/logadash.webp"
-  }
-];
+import { apps } from "../lib/heroApps";
 const INTRO  = 3.0;   // full logo stack before the lower cards shoot out
 const SWING  = 1.15;   // time an app takes to swing out
 const HOLD   = 2.3;   // time an app stays readable
@@ -168,15 +131,17 @@ function animate(root:HTMLDivElement, setPlaying:(value:boolean)=>void) {
   };
 }
 
-export default function Orbit(){
+export default function Orbit({first}:{first?:string}){
   const root=useRef<HTMLDivElement>(null);
   const player=useRef<ReturnType<typeof animate>|null>(null);
   const [playing,setPlaying]=useState(false);
   useEffect(()=>{
     const animation=animate(root.current!,setPlaying);
+    const index=apps.findIndex(app=>app.name===first);
+    if(index>=0) animation.choose(index);
     player.current=animation;
     return ()=>{animation.dispose();player.current=null};
-  },[]);
+  },[first]);
   return <div className={s.showcase} ref={root}>
     <div className={s.stage} data-stage="">
       <svg className={s.art} viewBox="-320 -300 640 600" aria-hidden="true">

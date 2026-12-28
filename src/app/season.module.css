@@ -1,0 +1,16 @@
+.season {position:relative;background:white}
+.season.season h1 {max-width:90vw;margin:auto;font-size:clamp(36px,min(4.85vw,8vh),82px);overflow-wrap:anywhere}
+.season.season h1 em {white-space:normal;color:#205233}
+.season.season p {max-width:min(62ch,68vw)}
+@media(max-width:760px){
+ .season.season {padding-top:34px}
+ .season.season h1 {max-width:90vw;font-size:clamp(29px,8.8vw,56px)}
+ .season.season p {max-width:88vw}
+  .season.season a {max-width:100%}
+}
+@media(max-width:380px){.season.season div:has(>a+a){flex-wrap:wrap}}
+
+.scene {display:block;width:100%;height:100%;touch-action:pan-y}
+.sceneLink {text-decoration:none;display:block;text-align:center}
+.sceneLink:hover {color:#205233}
+.sceneLink[aria-current=true] {color:#205233;text-decoration:underline;text-underline-offset:6px}

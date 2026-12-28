@@ -1,0 +1,32 @@
+export const heroSlug = "logaxp-home-heroes";
+export const themes = ["Christmas","New Year","Valentine","Easter","Independence","July Fourth","Thanksgiving","Product"] as const;
+export type Feature = {
+  theme:typeof themes[number]; title:string; accent:string; message:string;
+  product:string; start:string; end:string;
+};
+export const templates: Record<Feature["theme"],Pick<Feature,"title"|"accent"|"message"|"product">> = {
+  Christmas:{title:"Merry Christmas",accent:"from LogaXP",message:"To the teams building businesses with our software, thank you for making us part of your year.",product:""},
+  "New Year":{title:"Happy New Year",accent:"from LogaXP",message:"What will you build this year? We design and develop web and mobile apps for growing businesses.",product:""},
+  Valentine:{title:"Built with love",accent:"at LogaXP",message:"This Valentine's Day, we celebrate the people behind every app, from the first idea to the first user.",product:""},
+  Easter:{title:"Happy Easter",accent:"from LogaXP",message:"Here's to fresh starts and the ideas you're ready to bring to life.",product:""},
+  Independence:{title:"Happy Independence Day,",accent:"Nigeria",message:"Celebrating the Nigerian founders, makers and teams building software with us.",product:""},
+  "July Fourth":{title:"Happy Fourth of July",accent:"from LogaXP",message:"Celebrating the people and small businesses turning bold ideas into something real across America.",product:""},
+  Thanksgiving:{title:"Thankful",accent:"for you",message:"To everyone who trusted LogaXP with an idea this year, thank you. Happy Thanksgiving!",product:""},
+  Product:{title:"One event.",accent:"Every ticket",message:"Meet GatherPlux, built by LogaXP to take your guests from registration to check-in.",product:"GatherPlux"}
+};
+export function validFeature(item:unknown):item is Feature {
+  if(!item || typeof item!=="object") return false;
+  const f=item as Feature;
+  return themes.includes(f.theme) && typeof f.product==="string" &&
+    [f.title,f.accent,f.message,f.start,f.end].every(s=>typeof s==="string" && s.trim()) &&
+    f.title.length<=32 && f.accent.length<=32 && f.message.length<=165 &&
+    Date.parse(f.start)<Date.parse(f.end);
+}
+export function activeFeature(rows:unknown,now:number):Feature|undefined{
+  if(!Array.isArray(rows))return;
+  return rows.find(f=>validFeature(f) && Date.parse(f.start)<=now && now<Date.parse(f.end));
+}
+export function conflict(rows:Feature[]) {
+  return rows.some((item,i)=>rows.slice(i+1).some(other=>
+    Date.parse(item.start)<Date.parse(other.end) && Date.parse(other.start)<Date.parse(item.end)));
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import {
   Plus,
@@ -1517,6 +1518,7 @@ export default function SiteAdminShowcasePage() {
         title="Content library"
         right={
           <div className="flex flex-wrap items-center gap-2">
+            <Link className="inline-flex items-center rounded-full border bg-white px-4 text-sm font-medium" href="/site-admin/heroes">Homepage heroes</Link>
             <Button variant="outline" onClick={() => listQ.refetch()} disabled={busy}>
               <RefreshCcw className={cx("mr-2 h-4 w-4", listQ.isFetching && "animate-spin")} />
               Refresh
