@@ -3,7 +3,7 @@
 import {Toaster,toast} from "@/logaxp/components/ui/toast";
 import {useEffect,useRef,useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {ArrowLeft, Eye, Gift, PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
+import {ArrowLeft, Eye, Gift, PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft, Plus, Trash2, X} from "lucide-react";
 import {showcaseAdminService as api} from "@/logaxp/lib/showcase/showcase.service";
 import {showcaseKeys} from "@/logaxp/hooks/useShowcase";
 import {apps} from "@/logaxp/lib/heroApps";
@@ -15,7 +15,7 @@ import c from "./studio.module.css";
 
 const key = ["homepage-heroes"];
 const name = "LogaXP homepage heroes";
-const icons = [Gift,PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, PanelsTopLeft];
+const icons = [Gift,PartyPopper, Heart, Egg, Flag, Star, Leaf, Sparkles, Timer, PanelsTopLeft];
 
 async function load() {
   const result = await api.list({q:name,pageSize:50});
@@ -177,9 +177,9 @@ function Manager({original}:{original:ShowcaseProject|null}){
             {apps.map(app=><option key={app.name}>{app.name}</option>)}
           </select></label>
           <div className={c.pair}>{(["start","end"] as const).map(k=>
-            <label key={k}>{k==="start"?"Starts":"Ends"}<input type="datetime-local" value={local(row[k])}
+            <label key={k}>{k==="start"?"Starts":row.theme==="Countdown"?"Counts down to":"Ends"}<input type="datetime-local" value={local(row[k])}
               onChange={e=>patch({[k]:e.target.value?new Date(e.target.value).toISOString():""})}/></label>)}</div>
-          <p>Times in {Intl.DateTimeFormat().resolvedOptions().timeZone}. The original hero returns automatically.</p>
+          <p>Times in {Intl.DateTimeFormat().resolvedOptions().timeZone}. {row.theme==="Countdown"?"At zero the next scheduled hero takes over, so start it at that exact time.":"The original hero returns automatically."}</p>
           <button className={c.remove} onClick={()=>{change(rows.filter((_,i)=>i!==index));setIndex(Math.max(0,index-1));}}><Trash2/>Remove from schedule</button>
         </fieldset>
       </section>}
