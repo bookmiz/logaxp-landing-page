@@ -6,7 +6,7 @@ async function scheduledHero() {
   const base=(process.env.PUBLIC_ARTICLES_API_URL || process.env.API_INTERNAL_URL ||
     "https://api.logaxp.com/api/v1").replace(/\/+$/, "");
   try {
-    const res=await fetch(base+"/showcases/"+heroSlug,{next:{revalidate:60},signal:AbortSignal.timeout(1800)});
+    const res=await fetch(base+"/showcases/"+heroSlug,{cache:"no-store",signal:AbortSignal.timeout(3500)});
     if(!res.ok)return;
     const item=await res.json();
     if(item?.slug===heroSlug && item.status==="PUBLISHED" && Date.parse(item.publishedAt)<=Date.now()){
@@ -19,5 +19,5 @@ export default async function HomeHero({preview}:{preview?:string}){
   const theme = themes.find(t => t.toLowerCase().replace(" ", "-") === preview);
   if(process.env.NODE_ENV==="development" && theme) return <HeroView feature={{theme,...templates[theme],start:"",end:""}}/>;
   const rows = await scheduledHero();
-  return rows?.length ? <ScheduledHero rows={rows} initialTime={Date.now()}/> : <HeroView/>;
+  return <ScheduledHero rows={rows ?? []} initialTime={Date.now()}/>;
 }

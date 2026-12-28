@@ -7,7 +7,7 @@ import { Products, People } from "./Showcase";
 import HomeHero from "./HomeHero";
 import s from "./home.module.css";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const services = [
   [Layers, "Product design", "Map the customer journey, test interactive prototypes and give your team a reusable design system."],

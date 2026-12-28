@@ -32,5 +32,11 @@
 .studio footer p {margin-right:auto}
 .preview {margin:auto;width:98vw;max-width:98vw;background:white;border-radius:18px;max-height:96dvh;overflow:auto}
 .preview::backdrop {background:#12271fc4}
-.preview>button {position:relative;left:12px;top:10px;z-index:3}
+.visit {display:inline-block;margin-top:6px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:14px}
+.previewBar {position:sticky;top:0;z-index:3;background:white;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:10px}
+.studio .previewBar button {display:inline-flex;align-items:center;gap:6px;border-radius:24px;padding:9px 12px;font-size:14px;font-weight:600}
+.filters {display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.studio .filters button {padding:5px 8px;font-size:12px}
+.filters button[aria-pressed=true] {background:#1d4b39;color:white}
+.columns>div>p {margin-bottom:10px}
 @container(max-width:800px){.columns,.pair{grid-template-columns:minmax(0,1fr)}.columns{gap:12px}.studio footer{justify-content:start}}

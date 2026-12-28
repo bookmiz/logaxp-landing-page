@@ -2,10 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { activeFeature, type Feature } from "../lib/heroSchedule";
+import { useRouter } from "next/navigation";
 import HeroView from "./HeroView";
 
 // Recheck cached HTML on hydration and when a sleeping tab becomes visible.
 export default function ScheduledHero({ rows, initialTime }: { rows: Feature[]; initialTime: number }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const updates = new BroadcastChannel("logaxp-home-heroes");
+    updates.onmessage = () => router.refresh();
+    return () => updates.close();
+  }, [router]);
   const [time, setTime] = useState(initialTime);
   useEffect(() => {
     let timer: number;
