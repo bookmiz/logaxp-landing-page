@@ -30,6 +30,7 @@ export type Create = (kit:Kit)=>SeasonScene|Promise<SeasonScene>;
 const scenes:Record<SeasonTheme,()=>Promise<{default:Create}>> = {
   Christmas:()=>import("./christmas"),
   "New Year":()=>import("./newYear"),
+  "New-Year Balloons":()=>import("./balloons"),
   Valentine:()=>import("./valentine"),
   Easter:()=>import("./easter"),
   Independence:()=>import("./nigeria"),

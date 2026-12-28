@@ -1,5 +1,5 @@
 export const heroSlug = "logaxp-home-heroes";
-export const themes = ["Christmas","New Year","Valentine","Easter","Independence","July Fourth","Thanksgiving","Loga Day","Countdown","Product"] as const;
+export const themes = ["Christmas","New Year","New-Year Balloons","Valentine","Easter","Independence","July Fourth","Thanksgiving","Loga Day","Countdown","Product"] as const;
 export type Feature = {
   theme:typeof themes[number]; title:string; accent:string; message:string;
   product:string; start:string; end:string;
@@ -7,6 +7,7 @@ export type Feature = {
 export const templates: Record<Feature["theme"],Pick<Feature,"title"|"accent"|"message"|"product">> = {
   Christmas:{title:"Merry Christmas",accent:"from LogaXP",message:"To the teams building businesses with our software, thank you for making us part of your year.",product:""},
   "New Year":{title:"Happy New Year",accent:"from LogaXP",message:"What will you build this year? We design and develop web and mobile apps for growing businesses.",product:""},
+  "New-Year Balloons":{title:"Happy New Year",accent:"from LogaXP",message:"Let the old year go. Bring us the idea you want to see take off in the new one.",product:""},
   Valentine:{title:"Built with love",accent:"at LogaXP",message:"This Valentine's Day, we celebrate the people behind every app, from the first idea to the first user.",product:""},
   Easter:{title:"Happy Easter",accent:"from LogaXP",message:"Here's to fresh starts and the ideas you're ready to bring to life.",product:""},
   Independence:{title:"Happy Independence Day,",accent:"Nigeria",message:"Celebrating the Nigerian founders, makers and teams building software with us.",product:""},
